@@ -6,12 +6,18 @@
 // Se usa con el ratón (clic: correr; clic derecho: con opciones), soltando encima (desde Dolphin, Krusader o el escritorio)
 // y con el teclado: ← → recorren los sectores, Intro corre, Menú o Espacio abre las opciones, 1–9 eligen en el anillo
 // interior, Retroceso vuelve al archivo anterior, Ctrl+Z deshace, Esc cierra (un trabajo en curso sigue y avisa al acabar).
+//
+// La forma (rediseño del 2026-11-18): no es una ventana, es la rueda sobre el escritorio atenuado. Intro, al centro, abre
+// con lo de siempre (el centro lo dice con el icono de esa aplicación); al pasar por un sector, la tarjeta de abajo
+// dice qué hace, de qué clase es y qué hace el clic. Todo color sale del tema (Kirigami.Theme); el filo de la clase de
+// cada herramienta, de la paleta categórica de gui-comun, que también se deriva del tema.
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Shapes
 import QtQuick.Effects
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
+import GuiComun
 
 FocusScope {
     id: raiz
@@ -42,18 +48,52 @@ FocusScope {
     readonly property var sectorVisto: hover ? (hover.anillo === "interior" ? rueda.interior[hover.indice]
                                               : hover.anillo === "apps" ? rueda.apps[hover.indice] : rueda.exterior[hover.indice])
                                      : (foco >= 0 && foco < todos.length ? todos[foco].s : null)
+    readonly property string anilloVisto: hover ? hover.anillo : (foco >= 0 && foco < todos.length ? todos[foco].anillo : "")
+    readonly property color claseVista: sectorVisto && anilloVisto === "exterior" ? colorClase(sectorVisto.categoria) : "transparent"
+    // la aplicación de siempre (la que abre Intro con nada elegido): su sector del anillo de afuera
+    readonly property var deSiempre: rueda.apps.find(a => a.predeterminada) || null
+    readonly property bool introAlCentro: deSiempre !== null && hover === null && foco < 0 && rueda.estado !== "corriendo"
+    // las clases de las herramientas (el anillo exterior mezcla las de Raphi, los studios y el sistema): si hay más de
+    // una, cada sector lleva el filo del color de la suya
+    readonly property var clases: {
+        const vistas = []
+        for (const s of rueda.exterior)
+            if (!s.mas && s.categoria && vistas.indexOf(s.categoria) < 0)
+                vistas.push(s.categoria)
+        return vistas.length > 1 ? vistas : []
+    }
+    function colorClase(categoria) {
+        const i = clases.indexOf(categoria)
+        return i < 0 ? "transparent" : paleta.indice(i % (paleta.tonos - 1) + 1)     // nunca el tono 0: es el acento (el resaltado)
+    }
+    PaletaCategorica { id: paleta }
+    // el conjunto de colores oscuro del tema (Complementary): el velo sobre el escritorio y la sombra de la rueda
+    Item { id: oscuro; visible: false; Kirigami.Theme.colorSet: Kirigami.Theme.Complementary; Kirigami.Theme.inherit: false }
 
     focus: true
 
-    // solo en las capturas del README (MUYU_FONDO): un fondo suave detrás, con los colores del tema
+    // solo en las capturas del README (MUYU_FONDO): un escritorio de mentira detrás, con los colores del tema
     Rectangle {
         anchors.fill: parent
         visible: fondoCaptura
-        z: -1
-        gradient: Gradient {
-            GradientStop { position: 0; color: Qt.tint(Kirigami.Theme.backgroundColor, Qt.rgba(Kirigami.Theme.highlightColor.r, Kirigami.Theme.highlightColor.g, Kirigami.Theme.highlightColor.b, 0.35)) }
-            GradientStop { position: 1; color: Qt.darker(Kirigami.Theme.backgroundColor, 1.25) }
+        z: -2
+        color: Kirigami.Theme.backgroundColor
+        Rectangle {
+            anchors.fill: parent
+            gradient: Gradient {
+                GradientStop { position: 0; color: Qt.alpha(Kirigami.Theme.highlightColor, 0.45) }
+                GradientStop { position: 1; color: Qt.alpha(Kirigami.Theme.alternateBackgroundColor, 0.6) }
+            }
         }
+    }
+    // el escritorio, atenuado: la rueda se lee sobre cualquier fondo (se quita mientras el resultado se arrastra fuera,
+    // para ver bien dónde se suelta)
+    Rectangle {
+        anchors.fill: parent
+        z: -1
+        color: Qt.alpha(oscuro.Kirigami.Theme.backgroundColor, 0.4)
+        opacity: asa.Drag.active ? 0 : rueda_.opacity
+        Behavior on opacity { NumberAnimation { duration: Kirigami.Units.shortDuration } }
     }
 
     // --- al mostrarse: bajo el puntero, si llega pronto (Wayland manda la posición al aparecer)
@@ -78,8 +118,15 @@ FocusScope {
     Timer { id: colocacion; interval: 600; onTriggered: raiz.aTiempo = false }
     Component.onCompleted: { preparar(); Qt.callLater(abrirPrueba) }
 
-    // pruebas y capturas: RAPHI_RUEDA_PANEL=exterior:2 abre las opciones de ese sector en cuanto hay anillos
+    // pruebas y capturas: MUYU_PANEL=exterior:2 abre las opciones de ese sector en cuanto hay anillos; MUYU_FOCO=exterior:2
+    // pone ahí el foco del teclado (la tarjeta dice qué hace, como al pasar el puntero, que sin pantalla no hay)
     function abrirPrueba() {
+        if (pruebaFoco !== "" && rueda.estado === "lista" && raiz.foco < 0) {
+            const [anillo, i] = pruebaFoco.split(":")
+            const base = anillo === "apps" ? 0 : anillo === "interior" ? rueda.apps.length : rueda.apps.length + rueda.interior.length
+            if (base + Number(i) < raiz.todos.length)
+                raiz.foco = base + Number(i)
+        }
         if (pruebaPanel === "" || rueda.estado !== "lista" || raiz.panel)
             return
         const partes = pruebaPanel.split(":"), lista = partes[0] === "interior" ? rueda.interior : rueda.exterior
@@ -221,7 +268,7 @@ FocusScope {
             id: disco
             anchors.fill: parent
             radius: width / 2
-            color: Qt.rgba(Kirigami.Theme.backgroundColor.r, Kirigami.Theme.backgroundColor.g, Kirigami.Theme.backgroundColor.b, 0.55)
+            color: Qt.alpha(Kirigami.Theme.backgroundColor, 0.55)
             visible: false
         }
         MultiEffect {
@@ -231,7 +278,7 @@ FocusScope {
             shadowBlur: 1.0
             shadowOpacity: 0.45
             shadowVerticalOffset: raiz.u * 0.3
-            shadowColor: "black"
+            shadowColor: oscuro.Kirigami.Theme.backgroundColor
         }
 
         readonly property real c: raiz.borde
@@ -251,7 +298,7 @@ FocusScope {
                 etiqueta: modelData.etiqueta
                 especial: modelData.mas
                 apagado: modelData.faltan.length > 0
-                fondo: Qt.tint(Kirigami.Theme.backgroundColor, Qt.rgba(Kirigami.Theme.highlightColor.r, Kirigami.Theme.highlightColor.g, Kirigami.Theme.highlightColor.b, 0.10))
+                tinte: Kirigami.Theme.highlightColor; velo: 0.10
                 resaltado: raiz.hover !== null && raiz.hover.anillo === "interior" && raiz.hover.indice === index
                 enFoco: raiz.foco === rueda.apps.length + index
             }
@@ -272,6 +319,7 @@ FocusScope {
                 etiqueta: modelData.etiqueta
                 especial: modelData.mas
                 apagado: modelData.faltan.length > 0
+                marca: raiz.colorClase(modelData.categoria)
                 resaltado: raiz.hover !== null && raiz.hover.anillo === "exterior" && raiz.hover.indice === index
                 enFoco: raiz.foco === rueda.apps.length + rueda.interior.length + index
             }
@@ -294,7 +342,7 @@ FocusScope {
                 soloIcono: true
                 marcado: modelData.predeterminada
                 especial: modelData.mas
-                fondo: Qt.tint(Kirigami.Theme.backgroundColor, Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.04))
+                tinte: Kirigami.Theme.textColor; velo: 0.04
                 resaltado: raiz.hover !== null && raiz.hover.anillo === "apps" && raiz.hover.indice === index
                 enFoco: raiz.foco === index
             }
@@ -317,7 +365,7 @@ FocusScope {
                 soloIcono: true
                 marcado: modelData.predeterminada
                 especial: modelData.mas
-                fondo: Qt.tint(Kirigami.Theme.backgroundColor, Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.04))
+                tinte: Kirigami.Theme.textColor; velo: 0.04
                 resaltado: raiz.hover !== null && raiz.hover.anillo === "apps" && raiz.hover.indice === index
                 enFoco: raiz.foco === index
             }
@@ -338,7 +386,7 @@ FocusScope {
                 etiqueta: modelData.etiqueta
                 especial: modelData.mas
                 apagado: modelData.faltan.length > 0
-                fondo: Qt.tint(Kirigami.Theme.backgroundColor, Qt.rgba(Kirigami.Theme.highlightColor.r, Kirigami.Theme.highlightColor.g, Kirigami.Theme.highlightColor.b, 0.10))
+                tinte: Kirigami.Theme.highlightColor; velo: 0.10
                 resaltado: raiz.hover !== null && raiz.hover.anillo === "interior" && raiz.hover.indice === index
                 enFoco: raiz.foco === rueda.apps.length + index
             }
@@ -369,14 +417,13 @@ FocusScope {
             visible: rueda.interior.length === 0 && rueda.exterior.length === 0
             anchors.centerIn: parent
             width: raiz.borde * 2; height: width; radius: width / 2
-            color: Qt.rgba(Kirigami.Theme.backgroundColor.r, Kirigami.Theme.backgroundColor.g, Kirigami.Theme.backgroundColor.b, 0.82)
+            color: Qt.alpha(Kirigami.Theme.backgroundColor, 0.9)
             border.color: Kirigami.Theme.highlightColor
             border.width: rueda.estado === "vacia" ? 2 : 0
             QQC2.Label {
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: parent.height - raiz.u * 3.2
                 text: rueda.estado === "cargando" ? "Preguntando al motor…" : "Suelta un archivo o una carpeta"
-                color: Kirigami.Theme.disabledTextColor
             }
         }
 
@@ -386,16 +433,19 @@ FocusScope {
             anchors.centerIn: parent
             width: raiz.r0 * 2; height: width; radius: width / 2
             color: Kirigami.Theme.backgroundColor
+            // el borde dice qué pasa en el centro: hecho, error, o que Intro abre aquí con lo de siempre
             border.color: rueda.estado === "hecha" ? Kirigami.Theme.positiveTextColor
-                        : rueda.estado === "error" ? Kirigami.Theme.negativeTextColor : Qt.rgba(0, 0, 0, 0)
+                        : rueda.estado === "error" ? Kirigami.Theme.negativeTextColor
+                        : raiz.introAlCentro ? Kirigami.Theme.highlightColor : "transparent"
             border.width: 2
+            Behavior on border.color { ColorAnimation { duration: Kirigami.Units.shortDuration } }
 
             // la miniatura (o el icono del tipo) — se arrastra fuera
             Item {
                 id: miniatura
                 anchors.centerIn: parent
-                anchors.verticalCenterOffset: -raiz.u * 0.6
-                width: raiz.r0 * 1.05; height: width
+                anchors.verticalCenterOffset: -raiz.u * (raiz.deSiempre ? 1.0 : 0.6)
+                width: raiz.r0 * (raiz.deSiempre ? 0.95 : 1.05); height: width
                 visible: rueda.estado !== "corriendo" && rueda.estado !== "cargando"
                 Image {
                     id: imagen
@@ -438,6 +488,24 @@ FocusScope {
                 text: rueda.texto
                 elide: Text.ElideMiddle
                 font.pointSize: Kirigami.Theme.smallFont.pointSize
+            }
+            // Intro, al centro: abre con lo de siempre (el icono de esa aplicación; un clic hace lo mismo)
+            QQC2.ToolButton {
+                id: intro
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: raiz.u * 0.35
+                visible: miniatura.visible && raiz.deSiempre !== null && rueda.cuantos > 0
+                icon.name: raiz.deSiempre ? raiz.deSiempre.icono : ""
+                text: "Intro"
+                display: QQC2.AbstractButton.TextBesideIcon
+                flat: true
+                font.pointSize: Kirigami.Theme.smallFont.pointSize
+                onClicked: rueda.abrirPredeterminada()
+                Accessible.name: raiz.deSiempre ? "Abrir con " + raiz.deSiempre.etiqueta + " (Intro)" : ""
+                QQC2.ToolTip.text: Accessible.name
+                QQC2.ToolTip.visible: hovered
+                QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
             }
             // el asa invisible del arrastre hacia fuera (a Dolphin, al escritorio, a otra app o a un sector)
             Item {
@@ -516,8 +584,8 @@ FocusScope {
         y: raiz.centro.y + raiz.borde + raiz.u * 0.6
         height: columna.implicitHeight + raiz.u
         radius: Kirigami.Units.cornerRadius * 2
-        color: Qt.rgba(Kirigami.Theme.backgroundColor.r, Kirigami.Theme.backgroundColor.g, Kirigami.Theme.backgroundColor.b, 0.94)
-        border.color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.12)
+        color: Kirigami.Theme.backgroundColor
+        border.color: Qt.alpha(Kirigami.Theme.textColor, 0.15)
         opacity: rueda_.opacity
         visible: raiz.panel === null                     // con el panel abierto, el panel dice lo mismo (y no se tapan)
         ColumnLayout {
@@ -525,32 +593,80 @@ FocusScope {
             anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
             anchors.margins: raiz.u * 0.5
             spacing: 2
-            QQC2.Label {
+            // la primera línea: el icono y el título de lo que está bajo el puntero (o el estado de la rueda), y su clase
+            RowLayout {
                 Layout.fillWidth: true
-                font.weight: Font.DemiBold
-                elide: Text.ElideRight
-                text: raiz.sectorVisto ? raiz.sectorVisto.titulo + (raiz.sectorVisto.junta ? " · todos en uno" : "")
-                    : rueda.estado === "hecha" ? "Listo: " + rueda.mensaje
-                    : rueda.estado === "corriendo" ? rueda.mensaje
-                    : rueda.estado === "error" ? "No se pudo"
-                    : rueda.estado === "vacia" ? "Muyu"
-                    : rueda.cadena
+                spacing: Kirigami.Units.smallSpacing
+                Kirigami.Icon {
+                    visible: raiz.sectorVisto !== null || rueda.estado === "error"
+                    source: raiz.sectorVisto ? raiz.sectorVisto.icono : "dialog-error"
+                    Layout.preferredWidth: Kirigami.Units.iconSizes.small
+                    Layout.preferredHeight: Layout.preferredWidth
+                }
+                QQC2.Label {
+                    Layout.fillWidth: true
+                    font.weight: Font.DemiBold
+                    elide: Text.ElideRight
+                    text: raiz.sectorVisto ? raiz.sectorVisto.titulo + (raiz.sectorVisto.junta ? " · todos en uno" : "")
+                        : rueda.estado === "hecha" ? "Listo: " + rueda.mensaje
+                        : rueda.estado === "corriendo" ? rueda.mensaje
+                        : rueda.estado === "error" ? "No se pudo"
+                        : rueda.estado === "vacia" ? "Muyu"
+                        : rueda.cadena
+                }
+                // la clase (Seguridad, PDF, Studios…): el punto lleva el color del filo de su sector
+                QQC2.Label {
+                    visible: raiz.claseVista.a > 0
+                    text: "●"
+                    color: raiz.claseVista
+                    Accessible.ignored: true
+                }
+                QQC2.Label {
+                    visible: raiz.claseVista.a > 0
+                    text: raiz.sectorVisto ? raiz.sectorVisto.categoria : ""
+                    font.pointSize: Kirigami.Theme.smallFont.pointSize
+                }
             }
-            QQC2.Label {
+            // lo que hace (con el color del texto: es lo que se viene a leer), o lo que le falta a la máquina
+            RowLayout {
                 Layout.fillWidth: true
-                wrapMode: Text.WordWrap
-                maximumLineCount: 3
+                spacing: Kirigami.Units.smallSpacing
+                visible: descripcion.text !== ""
+                Kirigami.Icon {
+                    readonly property bool falta: raiz.sectorVisto !== null && raiz.sectorVisto.faltan.length > 0
+                    visible: falta
+                    source: "dialog-warning"
+                    Layout.preferredWidth: Kirigami.Units.iconSizes.small
+                    Layout.preferredHeight: Layout.preferredWidth
+                    Layout.alignment: Qt.AlignTop
+                }
+                QQC2.Label {
+                    id: descripcion
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    maximumLineCount: 3
+                    elide: Text.ElideRight
+                    text: raiz.sectorVisto ? (raiz.sectorVisto.faltan.length ? "Falta en esta máquina: " + raiz.sectorVisto.faltan.join(", ") : raiz.sectorVisto.descripcion)
+                        : rueda.estado === "vacia" ? "Arrastra aquí un archivo desde Dolphin, Krusader o el escritorio, o un enlace desde el navegador (o pégalo con Ctrl+V), y suéltalo sobre lo que quieras hacer."
+                        : rueda.estado === "hecha" ? "Arrástralo desde el centro a donde quieras, o sigue: los anillos ya son para el resultado."
+                        : rueda.estado === "lista" ? (rueda.mensaje || ((raiz.deSiempre ? "Intro abre con " + raiz.deSiempre.etiqueta + ". " : rueda.predeterminada ? "Intro abre con " + rueda.predeterminada + ". " : "")
+                                                     + (rueda.apps.length ? "Afuera: abrir con otra aplicación. " : "")
+                                                     + "Interior: " + (rueda.sonEnlaces ? "la calidad" : "convertir") + ". Exterior: herramientas."))
+                        : rueda.mensaje
+                }
+            }
+            // qué hace el clic (con el puntero) o Intro (con el teclado) en ese sector: la pista, en letra pequeña
+            QQC2.Label {
+                readonly property bool teclado: raiz.hover === null
+                Layout.fillWidth: true
+                visible: raiz.sectorVisto !== null && raiz.sectorVisto.faltan.length === 0
                 elide: Text.ElideRight
-                color: raiz.sectorVisto && raiz.sectorVisto.faltan.length ? Kirigami.Theme.neutralTextColor
-                     : rueda.estado === "error" ? Kirigami.Theme.negativeTextColor : Kirigami.Theme.disabledTextColor
-                text: raiz.sectorVisto ? (raiz.sectorVisto.faltan.length ? "Falta en esta máquina: " + raiz.sectorVisto.faltan.join(", ") : raiz.sectorVisto.descripcion)
-                    : rueda.estado === "vacia" ? "Arrastra aquí un archivo desde Dolphin, Krusader o el escritorio, o un enlace desde el navegador (o pégalo con Ctrl+V), y suéltalo sobre lo que quieras hacer."
-                    : rueda.estado === "hecha" ? "Arrástralo desde el centro a donde quieras, o sigue: los anillos ya son para el resultado."
-                    : rueda.estado === "lista" ? (rueda.mensaje || ((rueda.predeterminada ? "Intro abre con " + rueda.predeterminada + ". " : "")
-                                                 + (rueda.apps.length ? "Afuera: abrir con otra aplicación. " : "")
-                                                 + "Interior: " + (rueda.sonEnlaces ? "la calidad" : "convertir") + ". Exterior: herramientas. Clic derecho: con opciones."))
-                    : rueda.mensaje
-                visible: text !== ""
+                font.pointSize: Kirigami.Theme.smallFont.pointSize
+                text: !raiz.sectorVisto ? ""
+                    : (teclado ? "Intro: " : "Clic: ") + (raiz.sectorVisto.mas ? (raiz.sectorVisto.clave.startsWith("volver:") ? "la página anterior" : "las que siguen, en el mismo anillo")
+                       : raiz.sectorVisto.anillo === "apps" ? "abrir"
+                       : raiz.sectorVisto.pide ? "pide sus opciones antes de hacerlo"
+                       : "hacerlo · " + (teclado ? "Espacio" : "clic derecho") + ": con opciones")
             }
             Repeater {
                 model: rueda.estado === "vacia" && !raiz.sectorVisto ? rueda.okular.slice(0, 3) : []

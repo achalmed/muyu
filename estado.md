@@ -1,7 +1,7 @@
 ---
 tipo: estado
 estado: activo
-actualizado: 2026-11-11
+actualizado: 2026-11-18
 ---
 # estado.md — muyu (público: github.com/achalmed/muyu)
 
@@ -12,6 +12,7 @@ Lo primero que se lee y lo último que se escribe en cada sesión (regla 10 de l
 
 | fecha | qué | dónde se ve |
 |---|---|---|
+| 2026-11-18 | **La forma propia del rediseño visual** (M3): la rueda sobre el escritorio atenuado; Intro, al centro, con el icono de la de siempre; al pasar por un sector, la tarjeta dice qué hace, su clase y qué hace el clic; el filo de la clase con la paleta categórica de gui-comun; cero colores propios (14 `Qt.rgba` y los `Qt.tint`/`Qt.darker`, al tema). Capturas sin pantalla sobre muestras, en claro y en oscuro, y el cambio de tema en vivo, aislado (bus propio) | `docs/decisiones.md` M3; `escritorio/qml/` |
 | 2026-11-11 | **Publicado en GitHub** (M2): público con AGPL-3.0, la guarda del repo público (`scripts/escanear.py`, cada commit escaneado), README con capturas (KWin anidado, archivos de ejemplo) y sección en inglés, temas del repo y la versión 0.1.0. Corregido al hacer las capturas: el recorte medía la foto antes de cargarla (y, reducida a 1600 px, una foto grande se recortaba mal) | `README.md`, `docs/capturas/` |
 | 2026-11-11 | **Varias pantallas** (lo vio el autor: la rueda salía siempre en una): la rueda deja que KWin elija la pantalla cada vez que aparece (`wantsToBeOnActiveScreen`: la activa, la del puntero) y la residente pone una franja en cada pantalla, en el borde que no toca a otro monitor (`pantallas.js`), con el QScreen de verdad que layer-shell necesita (`pantallasQt`; desde QML, `screen` no le llegaba y la capa nacía en la principal). Comprobado en el protocolo Wayland con un KWin anidado de dos salidas: cada franja en la suya y la rueda sin fijar ninguna | `escritorio/qml/SuperposicionCapa.qml`, `escritorio/qml/pantallas.js` |
 | 2026-11-11 | **Lo que el autor vio en la sesión**: una imagen abierta con Gwenview desde la rueda salía sin marco ni botones y encima de todo (no se podía cerrar): heredaba `QT_WAYLAND_SHELL_INTEGRATION=layer-shell` de Muyu y nacía como capa de superposición. Muyu quita de su entorno lo que solo le sirve a él (la capa, su carpeta en PYTHONPATH, GUI_COMUN_DIR) en cuanto crea su ventana, y `lanzar` arma el entorno de cada aplicación sin eso y en la carpeta del archivo; comprobado en un KWin anidado (Gwenview sin la variable); prueba que lo vigila | `escritorio/aplicacion.py` (`entorno_limpio`), `tests/test_escritorio.py` |
@@ -26,6 +27,9 @@ nada en curso
 ## Por hacer
 
 - 2026-11-11 · dueño: **el autor** · lo que solo se ve en la sesión real: el doble clic en Dolphin (la rueda bajo el puntero, Intro), Meta+Ctrl+R a mitad de un arrastre tras volver a entrar, la franja del borde, arrastrar el resultado a Dolphin, y lo que necesita el teléfono (Android) o un servidor (SSH, Samba).
+- 2026-11-18 · dueño: **el autor** · ver el rediseño (M3) en la sesión real: el escritorio atenuado, Intro al centro, la tarjeta al pasar por un sector y el filo de las clases; y el cambio de claro a oscuro con la rueda abierta (probado solo sin pantalla).
+- 2026-11-18 · dueño: director · regenerar las capturas del README (`docs/capturas/`, en un KWin anidado) cuando el autor dé el rediseño por bueno: muestran la rueda de antes.
+- 2026-11-18 · dueño: director · Raphi llama «Archivos» a una clase y el proveedor `sistema` «Archivo» a otra: en el anillo exterior salen como dos clases (dos colores). Unificar el nombre en uno de los dos.
 - 2026-11-11 · dueño: director · el anillo interior de una carpeta tiene un solo sector (ZIP): pensar si llevar ahí
   las herramientas más usadas de la carpeta.
 

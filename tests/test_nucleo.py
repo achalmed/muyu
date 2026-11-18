@@ -215,10 +215,14 @@ def test_el_paquete_no_importa_otros_proyectos_ni_qt_arriba():
 
 
 def test_la_ventana_no_trae_colores_propios_ni_importa_proyectos():
+    """Todo color sale de Kirigami.Theme (rediseño del 2026-11-18): ni hex, ni colores con nombre, ni Qt.rgb(a), Qt.hsla,
+    Qt.tint, Qt.lighter o Qt.darker; Qt.alpha sí, porque solo atenúa un color del tema."""
     for qml in (REPO / "escritorio" / "qml").glob("*.qml"):
         for n, linea in enumerate(qml.read_text(encoding="utf-8").splitlines(), 1):
             codigo = linea.split("//")[0]
             assert not re.search(r'"#[0-9a-fA-F]{3,8}"', codigo), f"{qml.name}:{n}"
+            assert not re.search(r'\bQt\.(rgba?|hsla?|hsva?|lighter|darker|tint)\s*\(', codigo), f"{qml.name}:{n}"
+            assert not re.search(r'(?i)color\s*:\s*"(black|white|red|green|blue|gray|grey|yellow)"', codigo), f"{qml.name}:{n}"
             assert not re.search(r'\bfont\.(pointSize|pixelSize|family)\s*:\s*["\d]', codigo), f"{qml.name}:{n}"
     for archivo in (REPO / "escritorio").glob("*.py"):
         for nodo in ast.walk(ast.parse(archivo.read_text(encoding="utf-8"))):

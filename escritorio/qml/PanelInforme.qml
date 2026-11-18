@@ -11,7 +11,7 @@ Rectangle {
     signal cerrar()
     radius: Kirigami.Units.cornerRadius * 2
     color: Kirigami.Theme.backgroundColor
-    border.color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.15)
+    border.color: Qt.alpha(Kirigami.Theme.textColor, 0.15)
     Kirigami.Theme.colorSet: Kirigami.Theme.Window
     Kirigami.Theme.inherit: false
 

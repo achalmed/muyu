@@ -188,6 +188,7 @@ def main(argv: list[str]) -> int:
     app.app.screenRemoved.connect(poner_pantallas)
     app.motor.rootContext().setContextProperty("inicialVisible", not residente or bool(archivos))
     app.motor.rootContext().setContextProperty("pruebaPanel", os.environ.get("MUYU_PANEL", "") if captura or humo else "")
+    app.motor.rootContext().setContextProperty("pruebaFoco", os.environ.get("MUYU_FOCO", "") if captura or humo else "")
 
     servidor = QLocalServer()
     if not humo and not captura:

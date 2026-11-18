@@ -26,20 +26,21 @@ ColumnLayout {
         }
         QQC2.BusyIndicator { implicitWidth: Kirigami.Units.iconSizes.medium; implicitHeight: implicitWidth; running: visible; visible: rueda.vistaEstado === "cargando" }
         Item { Layout.fillWidth: true }
+        // el estado de la vista, como una barra de estado: por qué se ve el original si la vista no se pudo calcular
         QQC2.Label {
-            text: rueda.vistaEstado === "cargando" ? "Calculando…" : rueda.viendoOriginal ? "Original" : rueda.vistaEstado === "lista" ? "Así quedaría" : ""
-            color: Kirigami.Theme.disabledTextColor
+            Layout.maximumWidth: vr.width * 0.6
+            elide: Text.ElideRight
+            text: rueda.vistaEstado === "cargando" ? "Calculando…" : rueda.vistaEstado === "error" ? (rueda.vistaTipo ? "Se ve el original: " + rueda.vistaNota : "")
+                : rueda.viendoOriginal ? "Original" : rueda.vistaEstado === "lista" ? "Así quedaría" : ""
+            color: rueda.vistaEstado === "error" ? Kirigami.Theme.textColor : Kirigami.Theme.disabledTextColor
+            QQC2.ToolTip.text: text
+            QQC2.ToolTip.visible: truncated && cursor.hovered
+            HoverHandler { id: cursor }
         }
         QQC2.ToolButton { visible: vr.tipo === "imagen"; icon.name: "zoom-out"; display: QQC2.AbstractButton.IconOnly; text: "Alejar"; onClicked: lienzo.multiplicar(1 / 1.25) }
         QQC2.ToolButton { visible: vr.tipo === "imagen"; icon.name: "zoom-fit-best"; display: QQC2.AbstractButton.IconOnly; text: "Ajustar"; onClicked: lienzo.zoom = 0 }
         QQC2.ToolButton { visible: vr.tipo === "imagen"; icon.name: "zoom-original"; display: QQC2.AbstractButton.IconOnly; text: "Tamaño real"; onClicked: lienzo.zoom = 1 }
         QQC2.ToolButton { visible: vr.tipo === "imagen"; icon.name: "zoom-in"; display: QQC2.AbstractButton.IconOnly; text: "Acercar"; onClicked: lienzo.multiplicar(1.25) }
-    }
-    Kirigami.InlineMessage {
-        Layout.fillWidth: true
-        visible: rueda.vistaEstado === "error"
-        type: Kirigami.MessageType.Information
-        text: rueda.vistaNota + (rueda.vistaTipo ? " Mientras tanto, se ve el original." : "")
     }
 
     Rectangle {

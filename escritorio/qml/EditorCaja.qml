@@ -12,7 +12,9 @@ ColumnLayout {
     property url fuente
     property var proporciones: ["libre"]
     property string proporcion: "libre"
-    readonly property color sombra: Qt.rgba(0, 0, 0, 0.55)        // lo que queda fuera del recorte
+    readonly property color sombra: Qt.alpha(oscuro.Kirigami.Theme.backgroundColor, 0.6)    // lo que queda fuera del recorte
+    // el conjunto de colores oscuro del tema (Complementary): oscurece igual en claro y en oscuro
+    Item { id: oscuro; visible: false; Kirigami.Theme.colorSet: Kirigami.Theme.Complementary; Kirigami.Theme.inherit: false }
     // la selección normalizada al área pintada de la imagen [0, 1]
     property real sx: 0.1
     property real sy: 0.1

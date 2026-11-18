@@ -1,6 +1,7 @@
 // BotonCerrar — el cerrar de los paneles de la rueda con el aspecto del de las ventanas de la sesión: un punto del
 // color negativo del tema que muestra la cruz al pasar encima (como la decoración de KWin al estilo macOS), y en el
 // mismo lado que ella (`rueda.cerrarIzquierda`, leído de ButtonsOnLeft en kwinrc). Quien lo usa lo pone a un lado u otro.
+// La cruz, con el texto sobre el acento del tema (claro en Lliphi Claro y Oscuro: 4,3 : 1 sobre el rojo de los dos).
 import QtQuick
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
@@ -19,8 +20,9 @@ QQC2.AbstractButton {
     contentItem: Item {}
     background: Rectangle {
         radius: width / 2
-        color: boton.pressed ? Qt.darker(Kirigami.Theme.negativeTextColor, 1.25) : Kirigami.Theme.negativeTextColor
-        border.color: Qt.darker(Kirigami.Theme.negativeTextColor, 1.3)
+        color: Kirigami.Theme.negativeTextColor
+        opacity: boton.pressed ? 0.75 : 1
+        border.color: Qt.alpha(Kirigami.Theme.textColor, 0.2)
         border.width: 1
         Kirigami.Icon {
             anchors.centerIn: parent
@@ -28,7 +30,7 @@ QQC2.AbstractButton {
             height: width
             source: "window-close-symbolic"
             isMask: true
-            color: Qt.darker(Kirigami.Theme.negativeTextColor, 2.4)
+            color: Kirigami.Theme.highlightedTextColor
             visible: boton.hovered
         }
     }

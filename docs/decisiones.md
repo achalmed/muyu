@@ -34,3 +34,31 @@ encuentran por el manifiesto o al lado, y los studios del autor (privados) son p
 español con una sección en inglés para quien llegue de fuera. En el mismo encargo: varias pantallas (la rueda en la del
 puntero, que elige KWin; una franja por pantalla en su borde libre), visto por el autor con dos monitores.
 
+### 2026-11-18 · M3: la forma propia en el rediseño visual de los studios
+
+Encargo del autor (el rediseño visual de diez programas, aprobado el 2026-11-18): Muyu conserva su forma, que no es una
+ventana sino la rueda sobre el escritorio; el color sale de su tema de KDE y los avisos van a las notificaciones de KDE.
+Decidido al implementarlo:
+
+1. **El escritorio, atenuado detrás de la rueda**, con el fondo del conjunto oscuro del tema (`Complementary`) al 40 %;
+   se quita mientras el resultado se arrastra fuera, para ver dónde se suelta. Los sectores llevan el fondo opaco de la
+   ventana y encima un velo (el acento al 10 % en «Convertir a», el texto al 4 % en «Abrir con»): así el texto de un
+   sector se lee igual sobre cualquier fondo. Medido con Lliphi: texto sobre sector 13,5 : 1 (claro) y 11,3 : 1
+   (oscuro); el resaltado, 5,4 y 4,6 : 1.
+2. **Intro, al centro**: con nada elegido, el borde del centro toma el acento y debajo del nombre va el icono de la
+   aplicación de siempre con «Intro» (un clic hace lo mismo). Con un sector en el foco del teclado, Intro es de ese sector.
+3. **Al pasar por un sector**, la tarjeta de abajo dice su icono y título, su clase, lo que hace (con el color del
+   texto: es lo que se viene a leer) y qué hace el clic o, con el teclado, Intro y Espacio. Lo que falta en la máquina
+   va con el icono de aviso y el texto normal: el neutro del tema no llega a 3 : 1 sobre el fondo claro.
+4. **La clase de cada herramienta** (Seguridad, Editar, Organizar…: el anillo exterior mezcla las de Raphi, los studios y
+   el sistema) es un filo en el borde de afuera del sector, del color de `PaletaCategorica` de gui-comun (se deriva del
+   acento del tema y cambia con él), y el mismo punto en la tarjeta. Solo si en el anillo hay más de una clase; nunca
+   el tono 0, que es el acento del resaltado. Los colores se reparten por página: «Más» puede cambiar el de una clase.
+5. **Cero colores propios**: los 14 `Qt.rgba` pasan a colores del tema con `Qt.alpha`; tampoco quedan `Qt.tint`,
+   `Qt.darker` ni el negro de la sombra (`tests/test_nucleo.py` lo vigila). La cruz del botón de cerrar va en el texto
+   sobre el acento (4,3 : 1 sobre el rojo negativo, en claro y en oscuro).
+6. **Avisos**: un trabajo que acaba con la rueda cerrada va a las notificaciones de KDE (ya era así). Con la rueda a la
+   vista, la tarjeta de abajo hace de barra de estado de la rueda (lo efímero: «Copiado», «Listo»); el resultado con
+   sus acciones queda en el centro. La nota de la vista previa sin calcular deja el `InlineMessage` (no pide decisión)
+   y pasa a la línea de estado de la vista.
+

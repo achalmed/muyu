@@ -9,6 +9,14 @@ La versión vigente se declara en `muyu/__init__.py`.
 
 ## [Unreleased]
 
+### Changed
+
+- 2026-11-18: la forma propia del rediseño visual (decisión M3): la rueda sobre el escritorio atenuado; Intro, al
+  centro, con el icono de la aplicación de siempre; al pasar por un sector, la tarjeta dice qué hace, su clase y qué
+  hace el clic; la clase de cada herramienta, un filo de la paleta categórica de gui-comun; cero colores propios en el
+  QML (los 14 `Qt.rgba`, `Qt.tint`, `Qt.darker` y el negro de la sombra, al tema); la nota de la vista previa, en su
+  línea de estado y no en un mensaje en línea. `MUYU_FOCO` pone el foco del teclado en un sector en las capturas.
+
 ## [0.1.0] - 2026-11-11
 
 Primera versión pública (decisión M2).
