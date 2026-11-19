@@ -3,54 +3,506 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Maqueta — Muyu</title>
+<title>Maqueta de Muyu</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
 <style>
-/* Variables de respaldo: imitan las del anfitrión donde se mostró la maqueta. */
-:root{color-scheme:light;
---bg-primary:#ffffff;--surface-1:#f4f3ef;--surface-2:#ffffff;
---text-primary:#1c1c1e;--text-secondary:#6b6b66;--text-muted:#8e8e88;
---text-accent:#2563eb;--text-success:#15803d;--text-warning:#b45309;--text-danger:#b91c1c;
---border:rgba(0,0,0,.12);--border-strong:rgba(0,0,0,.24);--border-accent:#2563eb;--border-danger:#dc2626;--border-warning:#d97706;
---bg-accent:#dbe7fd;--bg-accent-muted:#eef3fe;--bg-success:#dcfce7;--bg-warning:#fef3c7;--bg-danger:#fee2e2;
---fill-accent:#2563eb;--fill-success:#16a34a;--fill-warning:#d97706;--fill-danger:#dc2626;--fill-ghost-selected:rgba(0,0,0,.06);
---on-accent:#ffffff;--radius:8px;
---font-sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;--font-mono:"JetBrains Mono",ui-monospace,monospace;--font-voice:Georgia,"Source Serif 4",serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
---bg-primary:#1c1c1e;--surface-1:#242426;--surface-2:#2c2c2e;
---text-primary:#f5f5f0;--text-secondary:#a0a09a;--text-muted:#7c7c76;
---text-accent:#7aa7ff;--text-success:#4ade80;--text-warning:#fbbf24;--text-danger:#f87171;
---border:rgba(255,255,255,.12);--border-strong:rgba(255,255,255,.24);--border-accent:#7aa7ff;
---bg-accent:#1e3a6e;--bg-accent-muted:#1a2740;--bg-success:#14532d;--bg-warning:#4a3410;--bg-danger:#4c1d1d;
---fill-ghost-selected:rgba(255,255,255,.08)}}
-body{margin:0;padding:24px 16px;background:var(--bg-primary);color:var(--text-primary);font-family:var(--font-sans);font-size:14px;line-height:1.5}
-main{max-width:1100px;margin:0 auto}
-.encabezado{margin:0 0 14px}.encabezado h1{font-size:18px;font-weight:600;margin:0}
-.encabezado p{margin:4px 0 0;color:var(--text-secondary);font-size:12px}
-button{font:inherit;color:var(--text-primary);background:var(--surface-2);border:0.5px solid var(--border-strong);border-radius:var(--radius);cursor:pointer}
-input,select,textarea{font:inherit;color:inherit}
-.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-</style>
-<style>
-/* La metáfora de Muyu: No es una ventana: es la rueda sobre el escritorio. Cada sector lleva el color del programa que lo atiende; Intro, al centro, abre con lo de siempre. Pasa el ratón por un sector. Acento propio #888780; en la app el color sale del tema de KDE. */
-.nota-maqueta{color:var(--text-secondary);font-size:13px;margin:0 0 12px;max-width:820px}
-.dt{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+/* La metáfora: no es una ventana, es la rueda sobre el escritorio atenuado. Centro: lo soltado, Intro abre con la de
+   siempre. Anillo interior: «Convertir a». Exterior: «Herramientas», con el color del programa que las atiende. Afuera:
+   «Abrir con…». Neutros de Lliphi Claro y Oscuro; en la app todo color sale de Kirigami.Theme. */
+:root{
+  --n0:#fbfcfd;--n1:#f2f3f5;--n2:#ecedef;--n3:#e0e1e5;--n4:#ccced2;--n5:#66676c;--n6:#4b4d53;--n7:#1d1f24;
+  --acento:#315bef;--acento-t:#2a4fd0;--pos:#137738;--neg:#b63132;--neu:#915b00;--info:#286cab;
+  --sec:#fbfcfd;--sec-borde:#ccced2;--velo:rgb(16 16 18 / .40);
+  --ui:Inter,"Noto Sans",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --n0:#101012;--n1:#161719;--n2:#1b1c1e;--n3:#232426;--n4:#3d3e42;--n5:#97989c;--n6:#bcbec1;--n7:#eaebed;
+  --acento:#e22529;--acento-t:#ff968b;--pos:#6fc884;--neg:#fb817a;--neu:#ebb25f;--info:#7fb6ee;
+  --sec:#232426;--sec-borde:#3d3e42;--velo:rgb(8 8 10 / .55);color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--n2);color:var(--n7);font:13px/1.5 var(--ui);padding:16px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acento);outline-offset:1px}
+.mandos{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin:0 auto 12px;max-width:1280px}
+.mandos .grupo{display:flex;gap:2px;flex-wrap:wrap;align-items:center}
+.mandos .rot{color:var(--n5);margin-right:6px}
+.mandos button{border:1px solid var(--n4);background:var(--n0);padding:4px 10px;border-radius:4px}
+.mandos button[aria-pressed="true"]{background:var(--acento);border-color:var(--acento);color:#fff}
+.nota-maqueta{max-width:1280px;margin:0 auto 10px;color:var(--n5)}
+
+/* El escritorio de Plasma */
+.pantalla{max-width:1280px;margin:0 auto;border-radius:8px;overflow:hidden;position:relative;border:1px solid var(--n4);background:linear-gradient(170deg,#6e2f33 0%,#4c2b31 45%,#2f2d31 100%);min-height:900px;display:flex;flex-direction:column;box-shadow:0 8px 30px rgb(0 0 0 / .14)}
+.pantalla.celular{max-width:390px;min-height:720px}
+.fondo-dolphin{position:absolute;left:6%;top:7%;width:46%;height:52%;border-radius:8px;background:var(--n1);opacity:.9;box-shadow:0 10px 30px rgb(0 0 0 / .3);display:grid;grid-template-rows:28px 1fr;overflow:hidden}
+.fondo-dolphin .tb{background:var(--n2);border-bottom:1px solid var(--n3);display:flex;align-items:center;gap:6px;padding:0 10px;font-size:11.5px;color:var(--n6)}
+.fondo-dolphin .ar{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:10px;padding:14px;align-content:start}
+.fondo-dolphin .ar span{display:grid;justify-items:center;gap:3px;font-size:10.5px;color:var(--n6);text-align:center;word-break:break-all}
+.fondo-dolphin .ar i{font-size:30px}
+.celular .fondo-dolphin{left:4%;width:92%;height:40%}
+.velo{position:absolute;inset:0;background:var(--velo);transition:opacity .2s}
+.panel-plasma{position:absolute;left:0;right:0;bottom:0;height:40px;background:rgb(20 20 22 / .82);display:flex;align-items:center;gap:14px;padding:0 12px;color:#ddd;font-size:12px;z-index:1}
+.panel-plasma .ti{font-size:20px}
+.panel-plasma .esp{flex:1}
+.franja{position:absolute;right:0;top:30%;width:5px;height:22%;border-radius:3px 0 0 3px;background:color-mix(in oklab,var(--acento) 70%,transparent);z-index:1}
+
+.escena{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px 16px 60px;z-index:2;gap:10px}
+.rueda{width:min(600px,100%);aspect-ratio:1;position:relative;animation:entra .22s ease-out}
+@keyframes entra{from{transform:scale(.86);opacity:0}to{transform:none;opacity:1}}
+.rueda.sale{animation:sale .18s ease-in forwards}
+@keyframes sale{to{transform:scale(.9);opacity:0}}
+.rueda svg{width:100%;height:100%;display:block;overflow:visible}
+.sector{cursor:pointer;outline:none;transition:transform .12s ease-out}
+.sector .base{fill:var(--sec);stroke:var(--sec-borde);stroke-width:1}
+.sector .tinte{fill-opacity:.10;transition:fill-opacity .12s}
+.sector .filo{fill:none;stroke-width:4}
+.sector:hover,.sector.foco{transform:translate(var(--dx),var(--dy))}
+.sector:hover .tinte,.sector.foco .tinte{fill-opacity:.32}
+.sector.foco .base{stroke:var(--acento);stroke-width:2}
+.sector.tenue{opacity:.55}
+.sector.entrada{animation:abanico .28s ease-out backwards}
+@keyframes abanico{from{opacity:0}to{opacity:1}}
+.et{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--n7);font:500 11.5px/1.15 var(--ui);gap:2px;pointer-events:none;overflow:hidden}
+.et .ti{font-size:19px}
+.et .falta{color:var(--neu);font-size:13px}
+.celular .et .tx{display:none}
+.celular .et .ti{font-size:30px}
+.celular .int .et .tx{display:inline;font:600 15px var(--ui)}
+.celular .int .et .ti{font-size:20px}
+.app{cursor:pointer;outline:none}
+.app .chip{width:100%;height:100%;border-radius:10px;display:grid;place-items:center;color:#fff;font-size:21px;box-shadow:0 2px 6px rgb(0 0 0 / .35);transition:transform .12s;pointer-events:none}
+.app:hover .chip,.app.foco .chip{transform:scale(1.15)}
+.app.foco .chip{outline:2px solid #fff;outline-offset:2px}
+.celular .app .chip{font-size:30px;border-radius:14px}
+.centro .disco{fill:var(--sec);stroke:var(--sec-borde);stroke-width:1.5}
+.centro.listo .disco{stroke:var(--acento);stroke-width:3}
+.centro .avance{fill:none;stroke:var(--acento);stroke-width:5;stroke-linecap:round;transform:rotate(-90deg);transition:stroke-dashoffset .1s linear}
+.ct{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--n7);gap:3px;padding:6px;cursor:pointer}
+.ct .ic{width:48px;height:48px;border-radius:10px;display:grid;place-items:center;color:#fff;font-size:28px}
+.ct b{font:500 11.5px/1.2 var(--ui);max-width:118px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ct small{font-size:10.5px;color:var(--n5);display:flex;gap:4px;align-items:center}
+.celular .ct .ic{width:66px;height:66px;font-size:38px}
+.celular .ct b{font-size:15px;max-width:118px}
+.celular .ct small{font-size:13px}
+.celular .ct .ic{width:58px;height:58px;font-size:34px}
+.con-ventana .fondo-dolphin{display:none}
+.anillo-rot{font:600 9.5px var(--ui);letter-spacing:.08em;fill:#fff;opacity:.75;text-transform:uppercase}
+.celular .anillo-rot{display:none}
+
+.tarjeta{width:min(560px,100%);background:var(--n1);border:1px solid var(--n4);border-radius:8px;padding:9px 12px;display:grid;gap:4px;box-shadow:0 6px 24px rgb(0 0 0 / .3);min-height:76px}
+.tarjeta .t1{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tarjeta .t1 b{font-weight:600}
+.tarjeta .t1 .ti{font-size:18px}
+.tarjeta .prog{display:inline-flex;gap:5px;align-items:center;color:var(--n5);font-size:11.5px}
+.tarjeta .punto{width:8px;height:8px;border-radius:50%;display:inline-block}
+.tarjeta .d{color:var(--n7)}
+.tarjeta .h{color:var(--n5);font-size:11.5px}
+.tarjeta .acc{display:flex;gap:4px;flex-wrap:wrap;margin-top:2px}
+.tarjeta .ruta-migas{color:var(--n5);font-size:11.5px}
+.informe{font:11.5px/1.5 var(--mono);color:var(--n6);background:var(--n0);border:1px solid var(--n3);border-radius:4px;padding:6px 8px;white-space:pre-wrap;word-break:break-word;margin:2px 0 0;max-height:150px;overflow:auto}
+.b{border:1px solid transparent;background:none;padding:3px 8px;border-radius:4px;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.b:hover{background:var(--n2)}
+.b.marco{border-color:var(--n4);background:var(--n0)}
+.b.prim{background:var(--acento);border-color:var(--acento);color:#fff}
+.b .ti{font-size:15px}
+.k{font:11px var(--mono);color:var(--n5)}
+.aviso-kde{position:absolute;right:14px;bottom:52px;background:var(--n1);border:1px solid var(--n4);border-radius:8px;padding:8px 12px;box-shadow:0 6px 20px rgb(0 0 0 / .3);display:flex;gap:8px;align-items:center;z-index:5;max-width:calc(100% - 28px)}
+.aviso-kde .ti{font-size:18px;color:var(--pos)}
+.cerrada{display:grid;justify-items:center;gap:8px;color:#eee;text-align:center}
+
+/* Ventanas (opciones y ajustes) */
+.ventana{width:min(1120px,100%);background:var(--n1);border:1px solid var(--n4);border-radius:10px;box-shadow:0 14px 40px rgb(0 0 0 / .4);display:flex;flex-direction:column;overflow:hidden;animation:entra .2s ease-out;max-height:100%}
+.ventana .cab{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--n3)}
+.ventana .cab .cerrar{width:14px;height:14px;border-radius:50%;background:var(--neg);border:0;padding:0;flex:none}
+.ventana .cab .ti{font-size:22px}
+.ventana .cab b{font-weight:500;display:block}
+.ventana .cab small{color:var(--n5)}
+.ventana .pie{display:flex;gap:8px;align-items:center;padding:8px 12px;border-top:1px solid var(--n3);flex-wrap:wrap}
+.ventana .pie .esp{flex:1}
+.cuerpo-op{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);min-height:440px}
+.celular .cuerpo-op{grid-template-columns:minmax(0,1fr)}
+.vista{background:var(--n3);padding:12px;display:grid;gap:8px;align-content:start;min-width:0}
+.vista .bv{display:flex;gap:8px;align-items:center;color:var(--n6);font-size:12px;flex-wrap:wrap}
+.vista .bv .esp{flex:1}
+.interruptor{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+.interruptor input{appearance:none;width:30px;height:16px;border-radius:8px;background:var(--n4);position:relative;margin:0;cursor:pointer;transition:background .15s}
+.interruptor input::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:left .15s}
+.interruptor input:checked{background:var(--acento)}
+.interruptor input:checked::after{left:16px}
+.hoja{background:#fff;color:#1d1f24;width:min(420px,100%);margin:0 auto;aspect-ratio:1/1.3;padding:8% 9%;position:relative;overflow:hidden;box-shadow:0 1px 4px rgb(0 0 0 / .25);font:10px/1.5 Literata,Georgia,serif}
+.hoja h4{font:600 15px/1.25 Literata,Georgia,serif;margin:0 0 4px}
+.hoja h5{font:500 11px Literata,Georgia,serif;margin:0 0 10px;color:#444}
+.hoja p{margin:0 0 6px;text-align:justify}
+.hoja .marca{position:absolute;left:50%;top:50%;font:700 60px var(--ui);white-space:nowrap;pointer-events:none;transform:translate(-50%,-50%) rotate(-45deg)}
+.form{display:grid;grid-template-columns:minmax(90px,40%) minmax(0,1fr);gap:8px 10px;align-items:center;padding:12px;align-content:start}
+.celular .form{grid-template-columns:minmax(0,1fr)}
+.form label{color:var(--n6);text-align:right}
+.celular .form label{text-align:left;margin-bottom:-5px}
+.form input[type=text],.form input[type=number],.form select{width:100%;border:1px solid var(--n4);background:var(--n0);color:var(--n7);border-radius:4px;padding:4px 7px;font:inherit}
+.form input[type=range]{width:100%;accent-color:var(--acento)}
+.form input[type=color]{width:44px;height:26px;border:1px solid var(--n4);border-radius:4px;background:var(--n0);padding:1px}
+.form .casilla{grid-column:2;display:flex;gap:6px;align-items:center}
+.celular .form .casilla{grid-column:1}
+.form .ayuda{grid-column:2;color:var(--n5);font-size:11.5px;margin-top:-5px}
+.celular .form .ayuda{grid-column:1}
+.foto{position:relative;width:100%;aspect-ratio:4/3;border-radius:3px;overflow:hidden;background:linear-gradient(#6aa5d8 0,#bcd9ee 46%,#e8c98f 47%,#c9a46a 100%)}
+.foto::before{content:"";position:absolute;left:0;right:0;bottom:30%;height:38%;background:#59705a;clip-path:polygon(0 100%,0 55%,14% 22%,26% 48%,40% 8%,55% 50%,68% 26%,82% 52%,100% 30%,100% 100%)}
+.foto .templo{position:absolute;left:30%;bottom:18%;width:22%;height:34%;background:#efe6d6;clip-path:polygon(0 100%,0 30%,18% 30%,18% 0,30% 0,30% 30%,70% 30%,70% 0,82% 0,82% 30%,100% 30%,100% 100%)}
+.caja-rec{position:absolute;top:8%;left:22%;height:84%;aspect-ratio:1;border:2px solid #fff;box-shadow:0 0 0 999px rgb(0 0 0 / .45);cursor:grab;touch-action:none}
+.caja-rec::after{content:attr(data-px);position:absolute;left:4px;top:4px;font:10.5px var(--mono);color:#fff;background:#0008;padding:0 4px;border-radius:2px}
+.plan{font:12px/1.55 var(--mono);white-space:pre-wrap;word-break:break-word;margin:0;color:var(--n6);background:var(--n0);border:1px solid var(--n3);border-radius:4px;padding:10px}
+
+.ajustes{display:grid;grid-template-columns:190px minmax(0,1fr);min-height:470px}
+.celular .ajustes{grid-template-columns:minmax(0,1fr)}
+.nav{border-right:1px solid var(--n3);padding:8px;display:grid;gap:2px;align-content:start}
+.celular .nav{border-right:0;border-bottom:1px solid var(--n3);display:flex;overflow-x:auto}
+.nav button{border:0;background:none;text-align:left;padding:5px 9px;border-radius:4px;display:flex;gap:7px;align-items:center;white-space:nowrap;color:var(--n6)}
+.nav button[aria-pressed="true"]{background:color-mix(in oklab,var(--acento) 16%,transparent);color:var(--n7)}
+.pag{padding:12px;display:grid;gap:12px;align-content:start;min-width:0}
+.desborde{overflow-x:auto}
+.tabla{width:100%;border-collapse:collapse;font-size:12px}
+.tabla th{text-align:left;font-weight:500;color:var(--n5);border-bottom:1px solid var(--n3);padding:5px 6px;white-space:nowrap}
+.tabla td{border-bottom:1px solid var(--n2);padding:5px 6px;white-space:nowrap}
+.tabla tr.sel td{background:color-mix(in oklab,var(--acento) 10%,transparent)}
+.tabla tr{cursor:pointer}
+.tabla .appc{display:inline-flex;gap:6px;align-items:center}
+.mini{width:18px;height:18px;border-radius:4px;display:inline-grid;place-items:center;color:#fff;font-size:12px;flex:none}
+.dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.celular .dos{grid-template-columns:minmax(0,1fr)}
+.caja{background:var(--n0);border:1px solid var(--n3);border-radius:6px;min-width:0}
+.caja>.cb{padding:6px 10px;border-bottom:1px solid var(--n3);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.caja>.cb b{font-weight:500}
+.caja>.cc{padding:8px 10px;display:grid;gap:6px}
+.orden{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.orden li{display:flex;gap:8px;align-items:center;padding:4px 6px;border:1px solid var(--n3);border-radius:4px;background:var(--n1)}
+.orden li .n{color:var(--n5);font:11px var(--mono);width:16px}
+.orden li .esp{flex:1}
+.orden li button{border:0;background:none;padding:1px 3px;border-radius:3px;color:var(--n5)}
+.orden li button:hover{background:var(--n3);color:var(--n7)}
+.suave{color:var(--n5);font-size:11.5px}
+.mono{font-family:var(--mono);font-size:12px}
+.fila{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.mensaje{border:1px solid color-mix(in oklab,var(--c) 45%,transparent);background:color-mix(in oklab,var(--c) 10%,transparent);border-radius:4px;padding:6px 9px;font-size:12px}
+.buscar{border:1px solid var(--n4);background:var(--n0);border-radius:4px;padding:4px 9px;color:var(--n7);font:inherit;min-width:0;width:220px}
+
+.notas{max-width:1280px;margin:22px auto 0;background:var(--n0);border:1px solid var(--n3);border-radius:8px;padding:14px 18px;color:var(--n6)}
+.notas h2{font-size:15px;margin:0 0 8px;color:var(--n7)}
+.notas ul{padding-left:18px}
+.notas li{margin-bottom:5px}
+.leyenda{display:flex;gap:6px 14px;flex-wrap:wrap;justify-content:center;color:#eee;font-size:11.5px}
+.leyenda span{display:inline-flex;gap:5px;align-items:center}
+.leyenda i{width:9px;height:9px;border-radius:50%;display:inline-block}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
-<main>
-<header class="encabezado"><h1>Maqueta — Muyu</h1>
-<p>Aprobada el 2026-11-18 (versión «identidad propia»).</p></header>
-<p class="nota-maqueta">No es una ventana: es la rueda sobre el escritorio. Cada sector lleva el color del programa que lo atiende; Intro, al centro, abre con lo de siempre. Pasa el ratón por un sector.</p>
-<div id="vista" aria-label="Ventana de Muyu"></div>
-</main>
+
+<div class="mandos" role="toolbar" aria-label="Mandos de la maqueta">
+  <div class="grupo" id="g-pantalla"><span class="rot">Pantalla</span>
+    <button data-p="pdf" aria-pressed="true">PDF</button>
+    <button data-p="imagen">Imagen</button>
+    <button data-p="tex">.tex</button>
+    <button data-p="repo">Carpeta de un repo</button>
+    <button data-p="iso">.iso</button>
+    <button data-p="vacia">Rueda vacía</button>
+    <button data-p="opciones">Con opciones</button>
+    <button data-p="ajustes">Abrir con</button>
+  </div>
+  <div class="grupo" id="g-tema"><span class="rot">Tema</span>
+    <button data-t="light" aria-pressed="true">Lliphi Claro</button>
+    <button data-t="dark">Lliphi Oscuro</button>
+  </div>
+  <div class="grupo" id="g-ancho"><span class="rot">Ancho</span>
+    <button data-a="escritorio" aria-pressed="true">Escritorio</button>
+    <button data-a="celular">Celular (390 px)</button>
+  </div>
+</div>
+<p class="nota-maqueta">Maqueta interactiva: pasa el ratón por un sector, entra a los que llevan «›», usa ← → e Intro, clic derecho para las opciones, Retroceso para volver y Esc para cerrar. Las acciones y sus programas son los reales de los proveedores de Muyu; los archivos y las cifras son de ejemplo.</p>
+
+<div class="pantalla" id="pantalla">
+  <div class="fondo-dolphin" aria-hidden="true">
+    <div class="tb"><i class="ti ti-folder"></i><span id="dolphin-ruta">escritura › tesis-retornos</span></div>
+    <div class="ar" id="dolphin-ar"></div>
+  </div>
+  <div class="velo" id="velo"></div>
+  <span class="franja" title="La franja del borde: suelta aquí (modo residente)"></span>
+  <div class="escena" id="escena"></div>
+  <div class="panel-plasma" aria-hidden="true"><i class="ti ti-brand-kde"></i><i class="ti ti-folder"></i><i class="ti ti-terminal-2"></i><i class="ti ti-brand-firefox"></i><span class="esp"></span><span>Meta+Ctrl+R · Muyu</span><span id="reloj">10:42</span></div>
+  <div class="aviso-kde" id="aviso" hidden><i class="ti ti-bell"></i><span id="aviso-t"></span></div>
+</div>
+
+<section class="notas" aria-label="Notas de método">
+  <h2>Notas de método</h2>
+  <ul>
+    <li><b>No es una ventana</b> (decisión M3, aprobada el 2026-11-18): la rueda aparece bajo el puntero sobre el escritorio atenuado; el doble clic en un archivo la abre porque Muyu es la aplicación predeterminada, e <b>Intro abre con la de siempre</b>, la que el tipo tenía antes.</li>
+    <li><b>Tres anillos</b>, como reparte <span class="mono">muyu/anillos.py</span>: interior «Convertir a» (hasta 8), exterior «Herramientas» (hasta 10, con «Más (n)» y «Volver») y, afuera, «Abrir con…» (hasta 12). La ventana no nombra operaciones: cada sector sale de un proveedor.</li>
+    <li><b>El color dice quién lo hace</b>: violeta Raphi, verde azulado Filesystem, naranja Git, rosa LaTeX, azul Quarto, carmín Huella, pizarra KDE-Services (sistema). El tinte del sector es tenue para que el texto se lea igual sobre cualquier fondo; el filo exterior lleva el color entero.</li>
+    <li><b>Los subsectores</b> («Seguridad ›», «Git ›», «Quarto ›»…) son los grupos de los proveedores (los submenús de KDE-Services): al entrar, el anillo exterior se vuelve el grupo con su «Volver»; Retroceso hace lo mismo.</li>
+    <li><b>Lo que pide algo</b> (un texto, un color, una clave) abre las opciones con su vista previa de verdad sobre una copia; lo que destruye pide «Entiendo lo que hace»; lo que necesita root o es interactivo se abre en Konsole. El resultado queda en el centro: se arrastra fuera o se encadena (un PDF a JPG y el JPG a recortar); Ctrl+Z lo manda a la papelera.</li>
+    <li><b>«Abrir con» y el escritorio</b> es la cara visible de <span class="mono">muyu --instalar --residente --predeterminada -n</span>: qué tipos toma, la de siempre de cada uno, lo que nunca toma, el atajo, la franja y la vuelta atrás. Hoy es la CLI; esta pantalla es su propuesta de ventana.</li>
+    <li><b>Celular</b>: Muyu es de escritorio; a 390 px los sectores muestran solo su icono y la tarjeta dice el nombre, para comprobar que la forma aguanta. <span class="mono">#iso</span>, <span class="mono">#ajustes</span>… abren una pantalla directa.</li>
+  </ul>
+</section>
+
 <script>
-const A={"filesystem": "#0d9488", "git": "#ea580c", "raphi": "#7c3aed"};
-const el=id=>document.getElementById(id);
-const vista=()=>{const S=[["Abrir con","ti-external-link","#888780","Okular (lo de siempre), Firefox, Xournal++"],["Raphi","ti-file-stack",A.raphi,"Comprimir, unir, OCR, convertir"],["LaTeX","ti-file-type-tex","#db2777","Llevar al informe, compilar"],["Biblioteca","ti-books","#9a6b3f","Ingresar a Calibre y Zotero por la puerta"],["Filesystem","ti-folders",A.filesystem,"Duplicados, hardlink, mover"],["Git","ti-git-branch",A.git,"Ver el historial del archivo"],["Compartir","ti-share","#888780","Telegram, correo, Qillqa"],["Sistema","ti-settings","#888780","Propiedades, firmar, cifrar"]];const n=S.length,R=104,r0=40,cx=130,cy=130;let s="";S.forEach((t,i)=>{const a0=(i/n)*2*Math.PI-Math.PI/2-Math.PI/n,a1=a0+2*Math.PI/n,am=(a0+a1)/2;const p=(r,a)=>`${(cx+r*Math.cos(a)).toFixed(1)},${(cy+r*Math.sin(a)).toFixed(1)}`;s+=`<g class="sec" data-i="${i}" style="cursor:pointer"><path d="M${p(r0,a0)} L${p(R,a0)} A${R},${R} 0 0 1 ${p(R,a1)} L${p(r0,a1)} A${r0},${r0} 0 0 0 ${p(r0,a0)}Z" fill="${t[2]}" fill-opacity="0.22" stroke="${t[2]}" stroke-width="1"/><foreignObject x="${(cx+72*Math.cos(am)-30).toFixed(1)}" y="${(cy+72*Math.sin(am)-16).toFixed(1)}" width="60" height="34"><div style="text-align:center;font-size:10px;color:#fff;line-height:1.2"><i class="ti ${t[1]}" style="font-size:15px" aria-hidden="true"></i><br>${t[0]}</div></foreignObject></g>`});window._S=S;
-return `<div style="min-height:330px;border-radius:12px;background:rgba(0,0,0,0.55);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px"><svg width="260" height="260" viewBox="0 0 260 260" role="img"><title>Rueda de Muyu sobre un PDF</title>${s}<circle cx="${cx}" cy="${cy}" r="34" fill="#1C1C1E" stroke="#fff" stroke-opacity=".4"/><foreignObject x="${cx-30}" y="${cy-22}" width="60" height="44"><div style="text-align:center;color:#fff;font-size:10px;line-height:1.25"><i class="ti ti-file-type-pdf" style="font-size:16px" aria-hidden="true"></i><br>Intro</div></foreignObject></svg><div id="mdet" style="color:#fff;font-size:12px;min-height:18px">informe-pobreza.pdf · pasa el ratón por un sector</div></div>`};
-el("vista").innerHTML=vista("#888780");
-document.querySelectorAll(".sec").forEach(g=>g.onmouseenter=()=>{const t=window._S[+g.dataset.i];el("mdet").textContent=t[0]+" · "+t[3]})
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var raiz=document.documentElement, P=$('#pantalla');
+var PR={raphi:['Raphi','#7c3aed'],fs:['Filesystem Studio','#0d9488'],git:['Git Studio','#ea580c'],latex:['LaTeX Studio','#db2777'],quarto:['Quarto Studio','#2563eb'],huella:['Huella Studio','#be123c'],kde:['KDE-Services (sistema)','#64748b'],abrir:['Abrir con','#888780']};
+// Un sector: etiqueta, icono, programa, título, qué hace, y lo demás (pide, sub, res, informe, konsole, conf, falta, clase)
+function S(e,i,p,t,d,x){var o={e:e,i:i,p:p,t:t,d:d};for(var k in x||{})o[k]=x[k];return o}
+function A(n,i,c,siempre){return {e:n,i:i,c:c,siempre:!!siempre,app:true,p:'abrir',t:'Abrir con '+n,d:siempre?'La de siempre: la que este tipo tenía antes de Muyu. Intro, con nada elegido, abre con ella.':'Una de las aplicaciones que el sistema conoce para este tipo, en el orden de tu mimeapps.list.',clase:siempre?'la de siempre':''}}
+function conv(f,i,t,res){return S(f,i,'raphi','A '+f+' · '+t,'Convierte a '+f+'; el original no se toca, la salida va a su lado.',{clase:'Convertir',res:res})}
+var SEG=[S('Cifrar (GPG)…','ti-lock','kde','Cifrar con contraseña (GPG, AES-256)','Una copia .gpg; la contraseña la escribes tú en el diálogo de GnuPG.',{pide:1,clase:'Seguridad'}),S('Cifrar para…','ti-user-shield','kde','Cifrar para alguien (su clave pública)','Elige el destinatario de tu llavero.',{pide:1,clase:'Seguridad'}),S('Firmar (GPG)','ti-signature','kde','Firmar con tu clave GPG','Una firma separada .sig junto al archivo.',{clase:'Seguridad',res:{n:'.sig',info:'firma separada, verificable con «Verificar firma»'}}),S('Borrado seguro…','ti-shredder','kde','Borrado seguro (shred)','Sobrescribe y borra. No se puede deshacer: pide confirmarlo.',{pide:1,conf:1,clase:'Seguridad'})];
+var ARCH=[S('Estado','ti-info-circle','kde','Estado del archivo','Tamaño, permisos, dueño, fechas, inodo (stat).',{clase:'Archivo',informe:'  Tamaño: 3 412 768 B   Bloques: 6672\n  Acceso: (0644/-rw-r--r--)  Uid: edison\nModificación: 2026-07-12 15:03:55 -0500\n      Inodo: 41 822 917   Enlaces: 1'}),S('Prefijo de fecha','ti-calendar-plus','kde','Poner la fecha al principio del nombre','2026-11-19_<nombre>. Renombra: pide confirmarlo.',{conf:1,pide:1,clase:'Archivo'}),S('Sin espacios','ti-space-off','kde','Cambiar los espacios del nombre por _','Renombra: pide confirmarlo.',{conf:1,pide:1,clase:'Archivo'}),S('Cambiar fecha…','ti-clock-edit','kde','Cambiar la fecha de modificación','touch -d con la fecha que elijas.',{pide:1,clase:'Archivo'})];
+
+var D={
+ pdf:{centro:{i:'ti-file-type-pdf',c:'#c2410c',n:'tesis-retornos-cap3.pdf',d:'PDF · 2,4 MB · 38 páginas',siempre:'Okular'},
+  dolphin:['escritura › tesis-retornos',[['ti-file-type-pdf','tesis-retornos-cap3.pdf','#c2410c'],['ti-file-type-tex','cap3.tex','#db2777'],['ti-file-type-bib','referencias.bib','#64748b'],['ti-folder','figuras','#0d9488'],['ti-file-spreadsheet','enaho-500.csv','#137738']]],
+  interior:[conv('DOCX','ti-file-type-docx','PDF a Word (básico)',{n:'tesis-retornos-cap3.docx',i:'ti-file-type-docx',c:'#1d4ed8',info:'38 páginas · texto e imágenes editables'}),conv('JPG','ti-file-type-jpg','PDF a imagen',{n:'tesis-retornos-cap3-p01.jpg',i:'ti-photo',c:'#2563eb',info:'38 imágenes a 150 ppp · encadena: la rueda ya es de una imagen',a:'imagen'}),conv('PNG','ti-file-type-png','PDF a imagen',{n:'tesis-retornos-cap3-p01.png',i:'ti-photo',c:'#2563eb',info:'38 imágenes PNG',a:'imagen'}),conv('TXT','ti-file-type-txt','PDF a texto',{n:'tesis-retornos-cap3.txt',i:'ti-file-text',c:'#64748b',info:'61 204 caracteres'}),conv('MD','ti-markdown','Documento a Markdown',{n:'tesis-retornos-cap3.md',i:'ti-markdown',c:'#64748b',info:'títulos, listas y tablas'}),conv('HTML','ti-file-type-html','PDF a HTML',{n:'tesis-retornos-cap3.html',i:'ti-file-type-html',c:'#ea580c',info:'una página con el texto y las imágenes'}),conv('PDF/A','ti-archive','Convertir a PDF/A (archivo)',{n:'tesis-retornos-cap3_pdfa.pdf',i:'ti-file-type-pdf',c:'#c2410c',info:'PDF/A-2b validado'}),conv('ZIP','ti-file-zip','Comprimir en un archivo',{n:'tesis-retornos-cap3.zip',i:'ti-file-zip',c:'#a16207',info:'2,4 MB → 2,2 MB'})],
+  exterior:[S('Comprimir','ti-file-zip','raphi','Comprimir PDF','Prueba del nivel más fiel al más agresivo y se queda con el primero que entra; si gana menos de 5 %, conserva el original.',{clase:'Optimizar',res:{n:'tesis-retornos-cap3_comprimido.pdf',i:'ti-file-type-pdf',c:'#c2410c',info:'2,4 MB → 0,9 MB (−62 %) · verificado'}}),
+   S('OCR','ti-text-recognition','raphi','OCR (texto buscable)','Agrega la capa de texto a un escaneo. Este PDF ya tiene texto: no hará nada sin «Rehacer».',{clase:'Convertir',res:{n:'tesis-retornos-cap3_ocr.pdf',i:'ti-file-type-pdf',c:'#c2410c',info:'ya tenía texto en 38 de 38 páginas: se conservó el original'}}),
+   S('Tachar…','ti-strikethrough','raphi','Tachar (redactar de verdad)','Borra el texto bajo el tachado, no solo lo tapa. Pide los términos.',{pide:1,clase:'Seguridad'}),
+   S('Marca de agua…','ti-writing','raphi','Marca de agua','Escribe un texto en diagonal (o recto) sobre las páginas. Pide el texto y el color, con vista previa.',{pide:'marca',clase:'Editar'}),
+   S('Foliar','ti-list-numbers','raphi','Foliar expediente','Folio en cada hoja, arriba a la derecha.',{clase:'Editar',res:{n:'tesis-retornos-cap3_foliado.pdf',i:'ti-file-type-pdf',c:'#c2410c',info:'38 folios'}}),
+   S('Rotar páginas','ti-rotate-clockwise','raphi','Rotar páginas','Gira 90° las páginas elegidas (o todas).',{clase:'Organizar',res:{n:'tesis-retornos-cap3_rotado.pdf',i:'ti-file-type-pdf',c:'#c2410c',info:'38 páginas giradas 90°'}}),
+   S('Dividir','ti-cut','raphi','Dividir PDF','Parte por rangos o cada N páginas.',{pide:1,clase:'Organizar'}),
+   S('Historial git','ti-git-commit','git','Historial de este archivo','Sus últimos 30 commits (git log --follow), en la tarjeta.',{clase:'Studios',informe:'8ee0ac1  2026-11-17  Cap. 3: la tabla de retornos por región\n3a91f02  2026-11-10  Cap. 3: la estimación con variables instrumentales\nc41d8a0  2026-10-28  Cap. 3: primera versión completa\n…  27 más'}),
+   S('Seguridad ›','ti-shield-lock','kde','Seguridad','Cifrar, firmar y el borrado seguro (GPG, shred).',{sub:SEG,clase:'Seguridad'}),
+   S('Más (8)','ti-dots','','Más herramientas','Unir, numerar, sello, nota, metadatos, contraseña, tablas a Excel, comparar…',{mas:[S('Unir','ti-arrows-join','raphi','Unir PDF','Junta este PDF con otros, en el orden dado: pide los demás.',{pide:1,clase:'Organizar'}),S('Numerar páginas','ti-numbers','raphi','Numerar páginas','«Página 3 de 38» o como se quiera.',{clase:'Editar',res:{n:'tesis-retornos-cap3_numerado.pdf',i:'ti-file-type-pdf',c:'#c2410c',info:'38 números de página'}}),S('Sello…','ti-stamp','raphi','Sello de recepción','Fecha, hora y quien recibe, en un recuadro.',{pide:1,clase:'Editar'}),S('Nota en una página…','ti-note','raphi','Nota en una página','Un cuadro de texto visible o una nota adhesiva.',{pide:1,clase:'Editar'}),S('Editar metadatos…','ti-forms','raphi','Editar metadatos','Título, autor, asunto, palabras clave.',{pide:1,clase:'Editar'}),S('Quitar metadatos','ti-eraser','raphi','Quitar metadatos','Autor, programa y fechas fuera, en una copia.',{clase:'Seguridad',res:{n:'tesis-retornos-cap3_limpio.pdf',i:'ti-file-type-pdf',c:'#c2410c',info:'7 campos quitados'}}),S('Contraseña…','ti-lock','raphi','Proteger con contraseña','AES-256; pide la clave.',{pide:1,clase:'Seguridad'}),S('Tablas a Excel','ti-table-export','raphi','Tablas a Excel','Cada tabla del PDF en una hoja.',{clase:'Convertir',res:{n:'tesis-retornos-cap3_tablas.xlsx',i:'ti-file-spreadsheet',c:'#137738',info:'6 tablas en 6 hojas'}})]})],
+  apps:[A('Okular','ti-eye','#2563eb',1),A('Ñawinchay','ti-book-2','#315bef'),A('Firefox','ti-brand-firefox','#ea580c'),A('Xournal++','ti-pencil','#0f766e'),A('LibreOffice Draw','ti-vector','#a16207'),A('Inkscape','ti-vector-bezier','#1d1f24'),A('GIMP','ti-brush','#6b5e4a'),A('Chrome','ti-brand-chrome','#16a34a')]},
+
+ imagen:{centro:{i:'ti-photo',c:'#2563eb',n:'plaza-de-armas-huamanga.jpg',d:'JPG · 4032×3024 · 3,4 MB',siempre:'Gwenview'},
+  dolphin:['Imágenes › trabajo-de-campo',[['ti-photo','plaza-de-armas-huamanga.jpg','#2563eb'],['ti-photo','mercado-santa-clara.jpg','#2563eb'],['ti-photo','taller-ayacucho.heic','#2563eb'],['ti-movie','entrevista-01.mp4','#7c3aed']]],
+  interior:['PDF','PNG','WEBP','AVIF','HEIC','TIFF','GIF','ZIP'].map(function(f){return conv(f,f==='PDF'?'ti-file-type-pdf':f==='ZIP'?'ti-file-zip':'ti-photo',f==='PDF'?'Imágenes a PDF':f==='ZIP'?'Comprimir en un archivo':'Convertir imagen',{n:'plaza-de-armas-huamanga.'+f.toLowerCase(),i:f==='PDF'?'ti-file-type-pdf':'ti-photo',c:f==='PDF'?'#c2410c':'#2563eb',info:f==='WEBP'?'3,4 MB → 610 KB':f==='AVIF'?'3,4 MB → 420 KB':'convertida',a:f==='PDF'?'pdf':''})}),
+  exterior:[S('Recortar…','ti-crop','raphi','Recortar imagen','Un rectángulo o una proporción, con el editor a la vista en píxeles reales.',{pide:'recorte',clase:'Editar'}),S('Poner fondo…','ti-color-swatch','raphi','Poner fondo','Un lienzo de color o degradado, con margen, esquinas y sombra.',{pide:1,clase:'Editar'}),S('Redimensionar','ti-resize','raphi','Redimensionar imagen','Ancho máximo 1600 px, sin deformar.',{clase:'Editar',res:{n:'plaza-de-armas-huamanga_1600.jpg',i:'ti-photo',c:'#2563eb',info:'4032×3024 → 1600×1200 · 3,4 MB → 380 KB',a:'imagen'}}),S('Comprimir','ti-arrows-minimize','raphi','Comprimir imagen','Calidad 75, con pérdida.',{clase:'Optimizar',res:{n:'plaza-de-armas-huamanga_comprimido.jpg',i:'ti-photo',c:'#2563eb',info:'3,4 MB → 1,1 MB (−68 %)',a:'imagen'}}),S('Foto de documento…','ti-id-badge-2','raphi','Foto de documento','Tamaño carné (35×45) a 300 ppp.',{pide:1,clase:'Editar'}),S('Quitar metadatos','ti-eraser','raphi','Quitar metadatos','GPS, cámara y fechas fuera, en una copia.',{clase:'Seguridad',res:{n:'plaza-de-armas-huamanga_limpio.jpg',i:'ti-photo',c:'#2563eb',info:'31 etiquetas quitadas, GPS incluido',a:'imagen'}}),S('Ver metadatos','ti-list-details','raphi','Ver metadatos','Lo que lleva dentro, en la tarjeta.',{clase:'Información',informe:'Cámara: Google Pixel 8a\nFecha: 2026-07-12 15:03:55\nGPS: −13,1588, −74,2236 (Huamanga)\nTamaño: 4032×3024 · sRGB'}),S('Archivo ›','ti-file-settings','kde','Archivo','Estado, prefijo de fecha, espacios, fecha.',{sub:ARCH,clase:'Archivo'}),S('Al teléfono','ti-device-mobile-share','kde','Enviar al teléfono (Download)','adb push a la carpeta Download del teléfono conectado.',{clase:'Android',falta:'ningún teléfono conectado (adb devices)'}),S('Más (5)','ti-dots','','Más herramientas','Convertir…, suma de verificación, firmar, cifrar, a Dropbox',{mas:[S('Convertir…','ti-photo-cog','raphi','Convertir imagen','Con calidad y formato a elección.',{pide:1,clase:'Convertir'}),S('Suma SHA-256','ti-fingerprint','raphi','Suma de verificación','SHA-256 en la tarjeta.',{clase:'Información',informe:'9f2c1e…a71b  plaza-de-armas-huamanga.jpg'})].concat(SEG.slice(0,2),[S('A Dropbox','ti-brand-dropbox','kde','Copiar a la carpeta de Dropbox','Una copia; el original se queda.',{clase:'Copias',res:{n:'Dropbox/plaza-de-armas-huamanga.jpg',i:'ti-photo',c:'#2563eb',info:'copiado'}})])})],
+  apps:[A('Gwenview','ti-photo','#0ea5e9',1),A('GIMP','ti-brush','#6b5e4a'),A('Krita','ti-palette','#db2777'),A('digiKam','ti-camera','#2563eb'),A('Inkscape','ti-vector-bezier','#1d1f24'),A('Okular','ti-eye','#2563eb'),A('Firefox','ti-brand-firefox','#ea580c')]},
+
+ tex:{centro:{i:'ti-file-type-tex',c:'#db2777',n:'silabo-macroeconomia-ii.tex',d:'LaTeX · 18 KB · repo docencia',siempre:'Kate'},
+  dolphin:['docencia › macroeconomia-ii',[['ti-file-type-tex','silabo-macroeconomia-ii.tex','#db2777'],['ti-file-type-pdf','silabo-macroeconomia-ii.pdf','#c2410c'],['ti-file-type-bib','bibliografia.bib','#64748b'],['ti-file-code','curso.yml','#64748b']]],
+  interior:[conv('MD','ti-markdown','Documento a Markdown',{n:'silabo-macroeconomia-ii.md',i:'ti-markdown',c:'#64748b',info:'secciones, tablas y bibliografía'}),conv('ZIP','ti-file-zip','Comprimir en un archivo',{n:'silabo-macroeconomia-ii.zip',i:'ti-file-zip',c:'#a16207',info:'18 KB → 6 KB'})],
+  exterior:[S('Compilar','ti-player-play','latex','Compilar con LuaLaTeX','LuaLaTeX, las pasadas que hagan falta (LaTeX Studio).',{clase:'Studios',res:{n:'silabo-macroeconomia-ii.pdf',i:'ti-file-type-pdf',c:'#c2410c',info:'LuaLaTeX × 2 · 6 páginas · 0 avisos · encadena: la rueda ya es de un PDF',a:'pdf'}}),S('Con Biber','ti-books','latex','Compilar con LuaLaTeX y Biber','Con la bibliografía (Biber).',{clase:'Studios',res:{n:'silabo-macroeconomia-ii.pdf',i:'ti-file-type-pdf',c:'#c2410c',info:'LuaLaTeX + Biber + LuaLaTeX × 2 · 24 referencias',a:'pdf'}}),S('Limpiar auxiliares','ti-eraser','latex','Limpiar los auxiliares (.aux, .log, .bbl…)','Deja el .tex y el PDF.',{clase:'Studios',res:{n:'9 auxiliares a la papelera',i:'ti-trash',c:'#64748b',info:'.aux .bbl .bcf .blg .log .out .run.xml .toc .fdb'}}),S('Historial git','ti-git-commit','git','Historial de este archivo','Sus últimos commits.',{clase:'Studios',informe:'b22e019  2026-11-14  Sílabo: semana 9, el modelo IS-LM abierto\n7f0a3c4  2026-10-30  Sílabo: la evaluación continua\n…  12 más'}),S('Reemplazar texto…','ti-replace','kde','Reemplazar un texto (en una copia)','sed sobre una copia; el original se queda.',{pide:1,clase:'Archivo'}),S('Archivo ›','ti-file-settings','kde','Archivo','Estado, prefijo de fecha, espacios, fecha.',{sub:ARCH,clase:'Archivo'}),S('Seguridad ›','ti-shield-lock','kde','Seguridad','Cifrar, firmar y el borrado seguro.',{sub:SEG,clase:'Seguridad'}),S('Suma SHA-256','ti-fingerprint','raphi','Suma de verificación','SHA-256 en la tarjeta.',{clase:'Información',informe:'4c0d…e912  silabo-macroeconomia-ii.tex'})],
+  apps:[A('Kate','ti-file-code','#2563eb',1),A('TeXstudio','ti-math-function','#16a34a'),A('VS Code','ti-brand-vscode','#0ea5e9'),A('Kile','ti-file-type-tex','#a16207'),A('KWrite','ti-pencil','#64748b')]},
+
+ repo:{centro:{i:'ti-folder',c:'#0d9488',n:'aequilibria',d:'Carpeta · repo git · sitio Quarto',siempre:'Dolphin'},
+  dolphin:['web › _pubs',[['ti-folder','aequilibria','#0d9488'],['ti-folder','axiomata','#0d9488'],['ti-folder','methodica','#0d9488'],['ti-folder','optimums','#0d9488'],['ti-folder','pecunia-fluxus','#0d9488']]],
+  interior:[conv('ZIP','ti-file-zip','Comprimir en un archivo',{n:'aequilibria.zip',i:'ti-file-zip',c:'#a16207',info:'1 284 archivos · 212 MB → 148 MB'}),conv('TAR.GZ','ti-file-zip','Comprimir en un archivo',{n:'aequilibria.tar.gz',i:'ti-file-zip',c:'#a16207',info:'212 MB → 139 MB'}),conv('7Z','ti-file-zip','Comprimir en un archivo',{n:'aequilibria.7z',i:'ti-file-zip',c:'#a16207',info:'212 MB → 121 MB'})],
+  exterior:[S('Renderizar sitio','ti-world','quarto','Renderizar el sitio Quarto','quarto render de toda la carpeta.',{clase:'Studios',res:{n:'_site/',i:'ti-world',c:'#2563eb',info:'87 páginas · 0 avisos · 1 min 42 s'}}),S('Quarto ›','ti-brand-quarto','quarto','Quarto Studio','Vista previa, índices y el YAML de los .qmd.',{clase:'Studios',sub:[S('Vista previa','ti-eye','quarto','Vista previa del sitio (en Konsole)','quarto preview: se cierra con Ctrl+C.',{konsole:1,clase:'Studios'}),S('Índices','ti-list','quarto','Generar los índices de contenido','_contenido_<subblog>.qmd con enlaces.',{clase:'Studios',res:{n:'_contenido_*.qmd',i:'ti-list',c:'#2563eb',info:'6 índices al día'}}),S('Reparar YAML','ti-code','quarto','Reparar el YAML de todos sus .qmd','Recursivo e idempotente.',{clase:'Studios',res:{n:'23 archivos',i:'ti-code',c:'#2563eb',info:'23 corregidos · 64 ya estaban bien'}})]}),
+   S('Estado git','ti-git-branch','git','Estado de este repositorio','Rama, cambios y los últimos commits.',{clase:'Studios',informe:'main…origin/main [adelante 2]\n M posts/2026-11-ipc-lima/index.qmd\n?? posts/2026-11-tipo-de-cambio/\n1a2b3c4 Post: la inflación de octubre'}),
+   S('Git ›','ti-brand-git','git','Git Studio','Traer y sincronizar.',{clase:'Studios',sub:[S('Traer','ti-download','git','Traer los cambios (pull --ff-only)','Solo si se puede sin fusionar.',{clase:'Studios',res:{n:'al día',i:'ti-check',c:'#ea580c',info:'Already up to date.'}}),S('Sincronizar…','ti-refresh','git','Sincronizar este repositorio','pull, commit de lo hecho y push: pide el mensaje.',{pide:1,clase:'Studios'})]}),
+   S('Filesystem ›','ti-folders','fs','Filesystem Studio','Contar, árbol, hardlinks, duplicados, carpetas en lote.',{clase:'Studios',sub:[S('Contar tipos','ti-chart-bar','fs','Contar los archivos por extensión','Con el tamaño de cada tipo y el ranking.',{clase:'Studios',informe:'.qmd   412   18 MB\n.png   388  141 MB\n.pdf    96   44 MB\n.yml    61  0,2 MB'}),S('Árbol','ti-list-tree','fs','El árbol de carpetas (Markdown)','Tres niveles, con las exclusiones de siempre.',{clase:'Studios',res:{n:'arbol-aequilibria.md',i:'ti-markdown',c:'#64748b',info:'3 niveles · 142 carpetas'}}),S('Hardlinks','ti-link','fs','Detectar los hardlinks','Agrupados por inodo, con su reporte.',{clase:'Studios',informe:'inodo 39 114 202 · 13 enlaces · theme.scss\ninodo 39 114 377 · 13 enlaces · _brand.yml'}),S('Duplicados…','ti-copy','fs','Sustituir duplicados por hardlinks','Igual nombre y contenido (SHA-256): se simula primero.',{pide:1,clase:'Studios'}),S('Crear carpetas…','ti-folder-plus','fs','Crear carpetas en lote','Una por línea; se anidan con /.',{pide:1,clase:'Studios'})]}),
+   S('Red ›','ti-network','kde','Red','Servir la carpeta, SSH, montar remota.',{clase:'Red',sub:[S('Servidor HTTP','ti-server','kde','Servir esta carpeta por HTTP (en Konsole)','python3 -m http.server; se cierra con Ctrl+C.',{konsole:1,clase:'Red'}),S('Enviar por SSH…','ti-send','kde','Enviar por SSH (scp)','Pide el destino.',{pide:1,clase:'Red'}),S('Montar remota…','ti-plug-connected','kde','Montar una carpeta remota aquí (sshfs)','Pide el servidor y la ruta.',{pide:1,clase:'Red',falta:'sshfs'})]}),
+   S('Búsqueda ›','ti-search','kde','Búsqueda','Por nombre, por texto, lo reciente, el espacio.',{clase:'Búsqueda',sub:[S('Buscar texto…','ti-file-search','kde','Buscar un texto dentro de los archivos','ripgrep, en la tarjeta.',{pide:1,clase:'Búsqueda'}),S('Modificados','ti-clock','kde','Lo modificado hace poco aquí','Los últimos 7 días.',{clase:'Búsqueda',informe:'2026-11-18  posts/2026-11-tipo-de-cambio/index.qmd\n2026-11-17  posts/2026-11-ipc-lima/index.qmd'}),S('Espacio usado','ti-chart-pie','kde','Espacio que ocupa cada cosa aquí','du, de mayor a menor.',{clase:'Búsqueda',informe:'141 MB  posts/\n 44 MB  _site/\n 18 MB  recursos/'})]}),
+   S('Konsole aquí','ti-terminal-2','kde','Abrir Konsole en esta carpeta','Una terminal en aequilibria/.',{konsole:1,clase:'Sistema'}),
+   S('Crear ISO','ti-disc','kde','Crear una ISO de esta carpeta','xorriso, junto a la carpeta.',{clase:'ISO',res:{n:'aequilibria.iso',i:'ti-disc',c:'#64748b',info:'214 MB · ISO-9660 con Joliet'}})],
+  apps:[A('Dolphin','ti-folder','#0ea5e9',1),A('Krusader','ti-layout-columns','#2563eb'),A('Konsole','ti-terminal-2','#1d1f24'),A('VS Code','ti-brand-vscode','#0ea5e9'),A('Kate','ti-file-code','#2563eb')]},
+
+ iso:{centro:{i:'ti-disc',c:'#64748b',n:'kubuntu-25.10-desktop-amd64.iso',d:'Imagen ISO · 5,9 GB',siempre:'Ark'},
+  dolphin:['Descargas',[['ti-disc','kubuntu-25.10-desktop-amd64.iso','#64748b'],['ti-file-text','SHA256SUMS','#64748b'],['ti-signature','SHA256SUMS.gpg','#64748b']]],
+  interior:[],
+  exterior:[S('Montar ISO','ti-disc','kde','Montar la imagen (solo lectura)','udisksctl loop-setup; aparece en Dolphin.',{clase:'ISO',res:{n:'/media/edison/Kubuntu 25.10 amd64',i:'ti-folder',c:'#0ea5e9',info:'montada en solo lectura · «Desmontar ISO» la quita'}}),S('Información ISO','ti-info-circle','kde','Información de la imagen ISO-9660','isoinfo -d, en la tarjeta.',{clase:'ISO',informe:'Volume id: Kubuntu 25.10 amd64\nVolume size: 2 883 584 bloques de 2048\nEl Torito: arranque BIOS y UEFI'}),S('Probar (BIOS)','ti-player-play','kde','Probar el arranque en QEMU (BIOS)','4 GB de memoria, sin disco: no toca nada.',{konsole:1,clase:'ISO'}),S('Probar (UEFI)','ti-player-play','kde','Probar el arranque en QEMU (UEFI)','Con OVMF.',{konsole:1,clase:'ISO'}),S('Grabar…','ti-disc','kde','Grabar en un disco óptico (en Konsole)','xorriso; pide el grabador.',{konsole:1,pide:1,clase:'ISO',falta:'ningún grabador óptico'}),S('Suma SHA-256','ti-fingerprint','raphi','Suma de verificación','SHA-256, para compararla con SHA256SUMS.',{clase:'Información',informe:'c1f3…9b02  kubuntu-25.10-desktop-amd64.iso\ncoincide con SHA256SUMS ✓'}),S('Verificar suma…','ti-checklist','raphi','Verificar suma','Contra un SHA256SUMS: pide el archivo de sumas.',{pide:1,clase:'Información'}),S('A Dropbox','ti-brand-dropbox','kde','Copiar a la carpeta de Dropbox','Una copia; el original se queda.',{clase:'Copias',res:{n:'Dropbox/kubuntu-25.10-desktop-amd64.iso',i:'ti-disc',c:'#64748b',info:'5,9 GB copiados'}}),SEG[3]],
+  apps:[A('Ark','ti-package','#a16207',1),A('K3b','ti-disc','#2563eb'),A('ISO Image Writer','ti-usb','#0d9488'),A('GNOME Discos','ti-device-floppy','#64748b')]},
+
+ vacia:{centro:{i:'ti-hand-click',c:'#888780',n:'Suelta o pega',d:'Ctrl+V: un enlace o archivos',siempre:''},
+  dolphin:['Escritorio',[['ti-file-type-pdf','tesis-retornos-cap3.pdf','#c2410c'],['ti-photo','plaza-de-armas-huamanga.jpg','#2563eb'],['ti-folder','aequilibria','#0d9488']]],
+  interior:[S('Huella: objetivos','ti-target','huella','Huella Studio: lo declarado (enmascarado)','perfil/objetivos.yml; la salida se ve aquí y nunca se copia a un archivo.',{clase:'Studios',informe:'(enmascarado) 2 nombres · 3 correos · 4 usuarios · 1 dominio'}),S('Huella: auditorías','ti-history','huella','Huella Studio: las auditorías hechas','Las carpetas de resultados y sus hallazgos.',{clase:'Studios',informe:'3 auditorías · la última, hace 41 días'}),S('Huella: una fase…','ti-search','huella','Huella Studio: correr una fase','Simula; con «Aplicar», en Konsole (consulta la red).',{pide:1,clase:'Studios'}),S('Repos: estado','ti-git-branch','git','Git Studio: el estado de todos los repositorios','Los de repos-config.yml, de los últimos 30 días.',{clase:'Studios',informe:'qillqa    main  adelante 5\nraphi     main  adelante 5\nmuyu      main  adelante 3 · 1 cambio\nweb       main  al día'}),S('Repos: comprobar','ti-git-compare','git','Git Studio: qué sincronizaría','sync.sh --check (no escribe).',{clase:'Studios',informe:'3 repos con commits por enviar · 1 con cambios sin commit · nada se escribió'}),S('Blogs','ti-world','quarto','Quarto Studio: los blogs','La lista del hub y sus pubs.',{clase:'Studios',informe:'12 blogs · aequilibria, axiomata, methodica, optimums…'}),S('Post nuevo…','ti-file-plus','quarto','Quarto Studio: un post nuevo (asistente, en Konsole)','En el blog que se elija.',{pide:1,konsole:1,clase:'Studios'}),S('Blog nuevo…','ti-folder-plus','quarto','Quarto Studio: un blog nuevo','La carpeta con su estructura.',{pide:1,clase:'Studios'})],
+  exterior:[S('Descargar…','ti-download','raphi','Descargar video o audio','Pega un enlace (o Ctrl+V sobre la rueda): la rueda se vuelve la de descargas, con la calidad en el anillo interior.',{pide:1,clase:'Medios'}),S('Info del sistema','ti-cpu','kde','Información del sistema','Kubuntu, Plasma, núcleo, memoria y discos.',{clase:'Sistema',informe:'Kubuntu 25.10 · Plasma 6.5 · Linux 7.0\n16 GB RAM (9,1 libres) · NVMe 512 GB (15 GB libres)'}),S('Procesos','ti-activity','kde','Monitor de procesos (htop, en Konsole)','',{konsole:1,clase:'Sistema'}),S('Errores en vivo','ti-alert-octagon','kde','Errores del sistema en vivo (en Konsole)','journalctl -f -p err.',{konsole:1,clase:'Sistema'}),S('Actualizaciones','ti-package','kde','Paquetes con actualización','apt list --upgradable.',{clase:'Sistema',informe:'14 paquetes: firefox, libreoffice-core, qt6-base…'}),S('Clave SSH','ti-key','kde','Generar tu clave SSH (ed25519)','Si ya existe, no la toca.',{clase:'Red',informe:'ya existe: ~/.ssh/id_ed25519.pub · no se tocó'}),S('Android ›','ti-brand-android','kde','Android (adb)','Dispositivos, traer, reiniciar, respaldo.',{clase:'Android',sub:[S('Dispositivos','ti-devices','kde','Android: los dispositivos conectados','adb devices -l.',{clase:'Android',informe:'ningún dispositivo · activa la depuración USB'}),S('Del teléfono…','ti-download','kde','Traer del teléfono a esta carpeta','Pide la ruta del teléfono.',{pide:1,clase:'Android'}),S('Respaldo Android','ti-device-mobile-down','kde','Respaldo de fotos y descargas del teléfono','DCIM y Download, con fecha.',{clase:'Android',falta:'ningún teléfono conectado'}),S('Reiniciar…','ti-refresh','kde','Reiniciar el teléfono','Normal, bootloader o recovery.',{pide:1,clase:'Android'})]}),S('Buscar en el disco…','ti-search','kde','Buscar en todo el disco (plocate)','Pide el nombre.',{pide:1,clase:'Búsqueda'}),S('Respaldar config…','ti-archive','kde','Respaldar configuraciones a esta carpeta','KDE, Firefox, Thunderbird, SSH, GnuPG, Zen… a un .tar.gz con fecha.',{pide:1,clase:'Copias'}),S('Páginas de los blogs','ti-list-details','raphi','Receta: Páginas de los blogs','Inventario de páginas de los index.pdf del hub, en un Excel.',{clase:'Recetas',res:{n:'paginas-de-los-blogs.xlsx',i:'ti-file-spreadsheet',c:'#137738',info:'12 blogs · 1 873 páginas'}})],
+  apps:[]}
+};
+
+var C0={};Object.keys(D).forEach(function(k){C0[k]=D[k].centro});
+var actual='pdf', pila=[], grupo=null, pagina=0, foco=-1, lista=[], estado='rueda', res=null, prev=[], hoverIdx=-1;
+
+function polar(r,a){return [(r*Math.cos(a)).toFixed(1),(r*Math.sin(a)).toFixed(1)]}
+function arco(r1,r2,a0,a1){var g=.012,b0=a0+g,b1=a1-g,p1=polar(r2,b0),p2=polar(r2,b1),p3=polar(r1,b1),p4=polar(r1,b0),l=(b1-b0)>Math.PI?1:0;return 'M'+p1+' A'+r2+','+r2+' 0 '+l+' 1 '+p2+' L'+p3+' A'+r1+','+r1+' 0 '+l+' 0 '+p4+'Z'}
+function anillo(items,r1,r2,tipo,base){
+  var n=items.length,h='';if(!n)return '';
+  items.forEach(function(s,k){
+    var a0=k/n*2*Math.PI-Math.PI/2-Math.PI/n,a1=a0+2*Math.PI/n,am=(a0+a1)/2,rm=(r1+r2)/2,c=PR[s.p]?PR[s.p][1]:'#888780';
+    var w=Math.min(118,(r2-r1)*1.5,2*rm*Math.sin(Math.PI/n)*.95),hh=r2-r1-6,ce=polar(rm,am),idx=base+k;
+    var dx=(Math.cos(am)*5).toFixed(1),dy=(Math.sin(am)*5).toFixed(1);
+    h+='<g class="sector entrada '+tipo+(s.falta?' tenue':'')+'" data-i="'+idx+'" style="--dx:'+dx+'px;--dy:'+dy+'px;animation-delay:'+(k*18)+'ms" role="button" aria-label="'+s.t+'"><path class="base" d="'+arco(r1,r2,a0,a1)+'"/><path class="tinte" fill="'+c+'" d="'+arco(r1,r2,a0,a1)+'"/>'+(tipo==='ext'&&s.p?'<path class="filo" stroke="'+c+'" d="M'+polar(r2-2,a0+.02)+' A'+(r2-2)+','+(r2-2)+' 0 0 1 '+polar(r2-2,a1-.02)+'"/>':'')+'<foreignObject x="'+(ce[0]-w/2).toFixed(1)+'" y="'+(ce[1]-hh/2).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+hh+'"><div xmlns="http://www.w3.org/1999/xhtml" class="et"><i class="ti '+s.i+'" style="color:'+c+'"></i><span class="tx">'+s.e+'</span>'+(s.falta?'<i class="ti ti-alert-triangle falta"></i>':'')+'</div></foreignObject></g>';
+  });
+  return h;
+}
+function exteriorVisible(){
+  var d=D[actual];
+  if(grupo) return grupo.sub.concat([S('Volver','ti-arrow-back-up','','Volver','Al anillo de antes (Retroceso).',{volver:1})]);
+  if(pagina) {var m=d.exterior.filter(function(s){return s.mas})[0];return m.mas.concat([S('Volver','ti-arrow-back-up','','Volver','La página anterior.',{volver:1})])}
+  return d.exterior;
+}
+function dibujar(anim){
+  var d=D[actual], ext=exteriorVisible(), apps=d.apps, inn=d.interior;
+  lista=inn.concat(ext,apps);
+  var h='<svg viewBox="-300 -300 600 600" role="group" aria-label="La rueda de Muyu">';
+  if(inn.length) h+=anillo(inn,74,142,'int',0); else h+='<circle r="108" fill="none" stroke="var(--sec-borde)" stroke-dasharray="4 6" stroke-width="1.5"/><text y="-116" text-anchor="middle" class="anillo-rot">nada a qué convertir</text>';
+  h+=anillo(ext,146,224,'ext',inn.length);
+  var na=apps.length;
+  apps.forEach(function(a,k){var am=k/na*2*Math.PI-Math.PI/2,p=polar(256,am),idx=inn.length+ext.length+k;h+='<g class="app" data-i="'+idx+'" role="button" aria-label="Abrir con '+a.e+'"><foreignObject x="'+(p[0]-19)+'" y="'+(p[1]-19)+'" width="38" height="38"><div xmlns="http://www.w3.org/1999/xhtml" class="chip" style="background:'+a.c+'"><i class="ti '+a.i+'"></i></div></foreignObject>'+(a.siempre?'<circle cx="'+polar(282,am)[0]+'" cy="'+polar(282,am)[1]+'" r="3.5" fill="var(--acento)"/>':'')+'</g>'});
+  var c=d.centro, rr=res||c;
+  h+='<g class="centro'+(c.siempre&&!res&&foco<0?' listo':'')+'" id="centro"><circle class="disco" r="68"/><circle class="avance" id="avance" r="68" stroke-dasharray="427.3" stroke-dashoffset="427.3" opacity="0"/><foreignObject x="-64" y="-64" width="128" height="128"><div xmlns="http://www.w3.org/1999/xhtml" class="ct" id="ct"><span class="ic" style="background:'+(rr.c||c.c)+'"><i class="ti '+(rr.i||c.i)+'"></i></span><b title="'+rr.n+'">'+rr.n+'</b><small>'+(res?'arrástralo fuera':c.siempre?'<i class="ti ti-corner-down-left"></i>Intro · '+c.siempre:'Ctrl+V pega')+'</small></div></foreignObject></g>';
+  h+='<text y="-146" text-anchor="middle" class="anillo-rot" dy="-4"></text></svg>';
+  var r=$('#rueda');
+  if(!r||anim){$('#escena').innerHTML='<div class="rueda" id="rueda"></div><div class="tarjeta" id="tarjeta" aria-live="polite"></div><div class="leyenda" id="leyenda"></div>';r=$('#rueda')}
+  r.innerHTML=h;
+  if(!anim)$$('.sector',r).forEach(function(g){g.classList.remove('entrada')});
+  $$('.sector,.app',r).forEach(function(g){var i=+g.dataset.i;g.onmouseenter=function(){hoverIdx=i;tarjeta(lista[i])};g.onmouseleave=function(){hoverIdx=-1;tarjeta()};g.onclick=function(){activar(i)};g.oncontextmenu=function(e){e.preventDefault();var s=lista[i];if(s.pide||s.res)abrirOpciones(s)}});
+  $('#ct').onclick=function(){if(res)return;intro()};
+  marcarFoco();tarjeta();leyenda();
+}
+function leyenda(){
+  var usados={};lista.forEach(function(s){if(s.p&&s.p!=='abrir')usados[s.p]=1});(grupo?grupo.sub:[]).forEach(function(s){usados[s.p]=1});
+  $('#leyenda').innerHTML=Object.keys(usados).map(function(p){return '<span><i style="background:'+PR[p][1]+'"></i>'+PR[p][0]+'</span>'}).join('');
+}
+function marcarFoco(){$$('#rueda .sector,#rueda .app').forEach(function(g){g.classList.toggle('foco',+g.dataset.i===foco)});var ce=$('#centro');if(ce)ce.classList.toggle('listo',foco<0&&!res&&!!D[actual].centro.siempre)}
+function tarjeta(s,msg){
+  var t=$('#tarjeta');if(!t)return;var d=D[actual],c=d.centro;
+  if(!s&&foco>=0)s=lista[foco];
+  var migas=grupo?'<span class="ruta-migas">'+c.n+' › '+grupo.t+' · Retroceso vuelve</span>':pagina?'<span class="ruta-migas">'+c.n+' › Más · página 2</span>':'';
+  if(msg){t.innerHTML=msg;return}
+  if(res&&!s){t.innerHTML='<div class="t1"><i class="ti ti-circle-check" style="color:var(--pos)"></i><b>'+res.n+'</b></div><span class="d">'+res.info+'</span><span class="acc"><button class="b marco" id="r-abrir"><i class="ti ti-external-link"></i>Abrir</button><button class="b marco" id="r-mostrar"><i class="ti ti-folder-open"></i>Mostrar</button><button class="b marco" id="r-deshacer"><i class="ti ti-arrow-back-up"></i>Deshacer <span class="k">Ctrl+Z</span></button><button class="b marco" id="r-volver"><i class="ti ti-arrow-left"></i>Volver <span class="k">Retroceso</span></button></span>';
+    $('#r-abrir').onclick=function(){aviso('Abre '+res.n+' con su aplicación');cerrar()};$('#r-mostrar').onclick=function(){aviso('Dolphin muestra '+res.n)};$('#r-deshacer').onclick=deshacer;$('#r-volver').onclick=volverArchivo;return}
+  if(!s){t.innerHTML='<div class="t1"><span class="ic"></span><b>'+c.n+'</b><span class="prog">'+c.d+'</span></div>'+migas+'<span class="h">'+(c.siempre?'<b style="color:var(--n7);font-weight:500">Intro</b> abre con '+c.siempre+'. ':'Suelta un archivo, una carpeta o un enlace; ')+(d.interior.length?'Interior: convertir. ':'')+'Exterior: herramientas. '+(d.apps.length?'Afuera: abrir con otra aplicación. ':'')+'Clic derecho: con opciones.</span>';return}
+  var pr=PR[s.p]||['Muyu','#888780'];
+  var hint=s.app?'Clic o Intro: abrir con '+s.e+(s.siempre?' (la de siempre)':''):s.volver?'Clic: volver':s.sub?'Clic: entrar al grupo ('+s.sub.length+')':s.mas?'Clic: la página siguiente':s.konsole?'Se abre en Konsole: lo interactivo y la contraseña los escribes tú':s.conf?'Pide confirmarlo: «Entiendo lo que hace y quiero hacerlo»':s.pide?'Clic: pide sus opciones antes de correr':s.informe?'Clic: la respuesta, aquí abajo':'Clic o Intro: correr · clic derecho: con opciones';
+  t.innerHTML='<div class="t1"><i class="ti '+s.i+'" style="color:'+(s.c||pr[1])+'"></i><b>'+s.t+'</b>'+(s.p&&!s.volver?'<span class="prog"><span class="punto" style="background:'+pr[1]+'"></span>'+pr[0]+(s.clase?' · '+s.clase:'')+'</span>':'')+'</div>'+migas+(s.d?'<span class="d">'+s.d+'</span>':'')+(s.falta?'<span class="d"><i class="ti ti-alert-triangle" style="color:var(--neu)"></i> Falta: '+s.falta+'</span>':'')+'<span class="h">'+hint+'</span>';
+}
+function activar(i){
+  var s=lista[i];if(!s||estado==='corre')return;foco=i;marcarFoco();
+  if(s.app){aviso('Abre '+D[actual].centro.n+' con '+s.e);cerrar();return}
+  if(s.volver){if(grupo)grupo=null;else pagina=0;foco=-1;dibujar(false);return}
+  if(s.sub){grupo=s;foco=-1;dibujar(true);return}
+  if(s.mas){pagina=1;foco=-1;dibujar(true);return}
+  if(s.falta){tarjeta(s,'<div class="t1"><i class="ti ti-alert-triangle" style="color:var(--neu)"></i><b>'+s.t+'</b></div><span class="d">No se puede ahora: '+s.falta+'.</span>');return}
+  if(s.konsole&&!s.pide){aviso('Konsole: '+s.t);tarjeta(s,'<div class="t1"><i class="ti ti-terminal-2"></i><b>'+s.t+'</b></div><span class="d">Se abrió en Konsole. La rueda se queda; Esc la cierra.</span>');return}
+  if(s.pide){abrirOpciones(s);return}
+  if(s.informe){tarjeta(s,'<div class="t1"><i class="ti '+s.i+'" style="color:'+PR[s.p][1]+'"></i><b>'+s.t+'</b><span class="prog">'+PR[s.p][0]+'</span></div><pre class="informe">'+s.informe+'</pre>'+(s.p==='huella'?'<span class="h">La salida de Huella se ve aquí y nunca se copia a un archivo.</span>':''));return}
+  correr(s);
+}
+function correr(s){
+  estado='corre';var av=$('#avance'),p=0;av.setAttribute('opacity','1');
+  tarjeta(s,'<div class="t1"><i class="ti ti-loader-2"></i><b>'+s.t+'</b><span class="prog" id="pct">0 %</span></div><span class="d">'+D[actual].centro.n+' · Esc cierra la rueda y el trabajo sigue: avisará al acabar.</span>');
+  var t=setInterval(function(){p+=6;av.setAttribute('stroke-dashoffset',(427.3*(1-Math.min(p,100)/100)).toFixed(1));var e=$('#pct');if(e)e.textContent=Math.min(p,100)+' %';
+    if(p>=100){clearInterval(t);estado='rueda';terminar(s)}},70);
+}
+function terminar(s){
+  var r=s.res||{n:'listo',info:s.t+': hecho'};
+  prev.push({a:actual,res:res,grupo:grupo,pagina:pagina});
+  if(r.a&&D[r.a]){actual=r.a;D[actual]=Object.assign({},D[actual],{centro:Object.assign({},D[actual].centro,{n:r.n,c:r.c||D[actual].centro.c})})}
+  res=r;grupo=null;pagina=0;foco=-1;sync();dibujar(true);
+}
+function volverArchivo(){var x=prev.pop();if(!x){res=null;dibujar(false);return}actual=x.a;res=x.res;grupo=x.grupo;pagina=x.pagina;foco=-1;sync();dibujar(true)}
+function deshacer(){if(!res)return;aviso(res.n+' a la papelera');res=null;var x=prev.pop();if(x){actual=x.a;grupo=x.grupo;pagina=x.pagina}foco=-1;sync();dibujar(true)}
+function intro(){
+  if(foco>=0){activar(foco);return}
+  var c=D[actual].centro;if(!c.siempre){tarjeta(null,'<div class="t1"><i class="ti ti-hand-click"></i><b>Nada en el centro</b></div><span class="d">Suelta un archivo o pega un enlace (Ctrl+V); con la rueda vacía, Intro no abre nada.</span>');return}
+  aviso('Abre '+c.n+' con '+c.siempre+' (la de siempre)');cerrar();
+}
+function cerrar(){
+  var r=$('#rueda');if(!r)return;r.classList.add('sale');$('#velo').style.opacity='0';
+  setTimeout(function(){$('#escena').innerHTML='<div class="cerrada"><span>La rueda se cerró. Doble clic en un archivo, Meta+Ctrl+R o la franja del borde la traen de vuelta.</span><button class="b marco" id="reabrir" style="color:var(--n7)"><i class="ti ti-circle-dot"></i>Volver a abrirla</button></div>';$('#reabrir').onclick=function(){$('#velo').style.opacity='';foco=-1;dibujar(true)}},180);
+}
+function aviso(t){$('#aviso-t').textContent=t;$('#aviso').hidden=false;clearTimeout(aviso.t);aviso.t=setTimeout(function(){$('#aviso').hidden=true},2600)}
+
+// Las opciones: la vista previa de verdad sobre una copia, el formulario de su ficha, Aplicar
+var ultimo=null;
+function abrirOpciones(s){ultimo={s:s,a:actual};mostrar('opciones')}
+function opciones(){
+  var s=ultimo?ultimo.s:D.pdf.exterior[3], origen=ultimo?ultimo.a:'pdf', c=D[origen].centro, pr=PR[s.p]||PR.raphi;
+  var form='',vista='';
+  if(s.pide==='marca'){
+    vista='<div class="hoja" id="hoja"><h4>3. Retornos de la educación en el Perú</h4><h5>Tesis de maestría · capítulo 3</h5>'+Array(8).join('<p>La ecuación de Mincer estimada con la ENAHO 2004-2023 muestra que un año adicional de estudios eleva el ingreso por hora entre 8,1 % y 9,7 %, con retornos crecientes en el nivel superior y una brecha que se cierra al controlar por la calidad de la escuela.</p>')+'<span class="marca" id="marca">BORRADOR</span></div>';
+    form='<label for="m-t">Texto *</label><input type="text" id="m-t" value="BORRADOR"><label for="m-s">Tamaño (pt)</label><input type="range" id="m-s" min="20" max="110" value="60"><label for="m-o">Opacidad (0–1)</label><input type="range" id="m-o" min="5" max="60" value="18"><label for="m-a">Ángulo</label><input type="number" id="m-a" value="45" min="-90" max="90"><label for="m-c">Color</label><input type="color" id="m-c" value="#c0392b"><label for="m-p">Páginas (vacío = todas)</label><input type="text" id="m-p" placeholder="todas · 1-3,5 · último">';
+  } else if(s.pide==='recorte'){
+    vista='<div class="foto" id="foto"><span class="templo"></span><span class="caja-rec" id="caja" data-px="1:1 · 2722×2722"></span></div>';
+    form='<label for="r-p">Proporción</label><select id="r-p"><option>libre</option><option selected>1:1</option><option>4:5</option><option>9:16</option><option>16:9</option></select><label for="r-c">Rectángulo (x,y,ancho,alto)</label><input type="text" id="r-c" value="887,151,2722,2722"><span class="ayuda">arrastra el recuadro: los números siguen</span><label for="r-q">Calidad</label><input type="number" id="r-q" value="90">';
+  } else {
+    vista='<pre class="plan">'+s.t+' · '+c.n+'\n\nAsí quedaría: '+(s.conf?'esta acción no se puede deshacer.\n':'una salida nueva junto al original.\n')+(s.konsole?'Se abrirá en Konsole.\n':'')+'Nada se escribe hasta «Aplicar».</pre>';
+    form='<label for="g-1">'+(s.e.indexOf('Sincronizar')===0?'Mensaje del commit *':s.e.indexOf('Descargar')===0?'Enlaces *':'Valor *')+'</label><input type="text" id="g-1" placeholder="obligatorio">'+(s.conf?'<span class="casilla"><input type="checkbox" id="g-c"><label for="g-c" style="text-align:left">Entiendo lo que hace y quiero hacerlo</label></span>':'');
+  }
+  $('#escena').innerHTML='<div class="ventana" role="dialog" aria-label="'+s.t+'"><div class="cab"><button class="cerrar" id="o-x" aria-label="Cerrar (Esc)"></button><i class="ti '+s.i+'" style="color:'+pr[1]+'"></i><div><b>'+s.t+'</b><small>'+c.n+' · '+pr[0]+'</small></div></div><div class="cuerpo-op"><div class="vista"><div class="bv"><label class="interruptor"><input type="checkbox" id="o-orig"> Ver el original</label><span class="esp"></span><span>Así quedaría · la operación de verdad sobre una copia</span></div>'+vista+'</div><div class="form">'+form+'</div></div><div class="pie"><span class="suave">El original no se toca: la salida va a su lado.</span><span class="esp"></span><button class="b marco" id="o-c"><i class="ti ti-x"></i>Cancelar</button><button class="b prim" id="o-a"><i class="ti ti-check"></i>Aplicar <span class="k" style="color:#fffc">Ctrl+Intro</span></button></div></div>';
+  $('#o-x').onclick=$('#o-c').onclick=function(){mostrar(origen)};
+  $('#o-a').onclick=function(){var cb=$('#g-c');if(cb&&!cb.checked){cb.parentNode.style.color='var(--neg)';return}mostrar(origen);setTimeout(function(){correr(Object.assign({},s,{res:s.res||{n:s.pide==='marca'?c.n.replace('.pdf','_marca.pdf'):s.pide==='recorte'?c.n.replace('.jpg','_recorte.jpg'):s.t+': hecho',i:s.pide==='recorte'?'ti-photo':'ti-file-type-pdf',c:s.pide==='recorte'?'#2563eb':'#c2410c',info:s.pide==='marca'?'«'+($('#m-t')?$('#m-t').value:'BORRADOR')+'» en 38 páginas':s.pide==='recorte'?'2722×2722 · 1:1 · 1,2 MB':'hecho'}}))},260)};
+  var m=$('#marca');
+  if(m){var up=function(){m.textContent=$('#m-t').value||' ';m.style.fontSize=$('#m-s').value+'px';m.style.opacity=$('#m-o').value/100;m.style.color=$('#m-c').value;m.style.transform='translate(-50%,-50%) rotate('+(-$('#m-a').value)+'deg)'};['m-t','m-s','m-o','m-a','m-c'].forEach(function(id){$('#'+id).oninput=up});up();$('#o-orig').onchange=function(){m.hidden=this.checked}}
+  var k=$('#caja');
+  if(k){$('#o-orig').onchange=function(){k.hidden=this.checked};k.onpointerdown=function(ev){var f=$('#foto').getBoundingClientRect(),x0=ev.clientX,l0=k.offsetLeft;k.setPointerCapture(ev.pointerId);k.onpointermove=function(e){var l=Math.max(0,Math.min(f.width-k.offsetWidth,l0+e.clientX-x0));k.style.left=l+'px';var px=Math.round(l/f.width*4032);$('#r-c').value=px+',151,2722,2722';k.dataset.px='x '+px+' · 2722×2722'};k.onpointerup=function(){k.onpointermove=null}}}
+  var g=$('#g-1');if(g)g.focus();
+}
+
+// «Abrir con» y el escritorio: la cara de muyu --instalar --residente --predeterminada
+var TIPOS=[['Documento PDF','application/pdf','.pdf','Okular','ti-eye','#2563eb',['Okular','Ñawinchay','Firefox','Xournal++','LibreOffice Draw']],['Imagen JPEG','image/jpeg','.jpg .jpeg','Gwenview','ti-photo','#0ea5e9',['Gwenview','GIMP','Krita','digiKam']],['Imagen HEIF','image/heif','.heic .heif','Gwenview','ti-photo','#0ea5e9',['Gwenview','GIMP','digiKam']],['Documento LaTeX','text/x-tex','.tex','Kate','ti-file-code','#2563eb',['Kate','TeXstudio','VS Code','Kile']],['Documento de Word','application/vnd…wordprocessingml','.docx','LibreOffice Writer','ti-file-type-docx','#1d4ed8',['LibreOffice Writer','OnlyOffice','Calligra Words']],['Audio M4A','audio/mp4','.m4a','Elisa','ti-music','#7c3aed',['Elisa','VLC','Audacity']],['Video MP4','video/mp4','.mp4','Haruna','ti-movie','#7c3aed',['Haruna','VLC','Kdenlive']],['Imagen de disco','application/x-cd-image','.iso','Ark','ti-package','#a16207',['Ark','K3b','ISO Image Writer']],['Archivo ZIP','application/zip','.zip','Ark','ti-package','#a16207',['Ark','Dolphin']],['Markdown','text/markdown','.md','Obsidian','ti-markdown','#6d28d9',['Obsidian','Kate','Ghostwriter']]];
+var tomar=TIPOS.map(function(){return true}), selT=0, secAj='tipos';
+function ajustes(){
+  var nav=[['tipos','ti-file-settings','Tipos de archivo'],['escritorio','ti-device-desktop','Escritorio y atajo'],['respaldo','ti-history','Respaldo y vuelta atrás']];
+  $('#escena').innerHTML='<div class="ventana" role="dialog" aria-label="Muyu: abrir con y el escritorio"><div class="cab"><button class="cerrar" id="a-x" aria-label="Cerrar"></button><i class="ti ti-circle-dot" style="color:var(--acento-t)"></i><div><b>Muyu · «Abrir con» y el escritorio</b><small>muyu --instalar --residente --predeterminada · nada se escribe sin «Aplicar»</small></div></div><div class="ajustes"><div class="nav">'+nav.map(function(n){return '<button data-s="'+n[0]+'" aria-pressed="'+(secAj===n[0])+'"><i class="ti '+n[1]+'"></i>'+n[2]+'</button>'}).join('')+'</div><div class="pag" id="pag"></div></div><div class="pie"><button class="b marco" id="a-quitar"><i class="ti ti-arrow-back-up"></i>Quitarlo todo y devolver</button><span class="esp"></span><button class="b marco" id="a-sim"><i class="ti ti-eye"></i>Simular <span class="k">-n</span></button><button class="b prim" id="a-ap"><i class="ti ti-check"></i>Aplicar</button></div></div>';
+  $$('.nav button').forEach(function(b){b.onclick=function(){secAj=b.dataset.s;ajustes()}});
+  $('#a-x').onclick=function(){mostrar('pdf')};
+  $('#a-sim').onclick=function(){simAj(true)};$('#a-ap').onclick=function(){simAj(false)};
+  $('#a-quitar').onclick=function(){$('#pag').insertAdjacentHTML('afterbegin','<div class="mensaje" style="--c:var(--info)">Simulado: quitaría el acceso, el atajo, los menús de Dolphin y Krusader, el inicio con la sesión y la macro, y devolvería cada tipo a su aplicación de antes desde <span class="mono">predeterminadas.json</span>. Sin -n, lo hace.</div>')};
+  paginaAj();
+}
+function paginaAj(){
+  var p=$('#pag');
+  if(secAj==='tipos'){
+    var t=TIPOS[selT];
+    p.innerHTML='<div class="fila"><span><b style="font-weight:500">'+tomar.filter(Boolean).length+' de '+TIPOS.length+' tipos</b> <span class="suave">abren la rueda con doble clic; Intro, la de siempre</span></span><input class="buscar" id="a-b" type="search" placeholder="Buscar tipo o extensión" aria-label="Buscar tipo"></div><div class="desborde"><table class="tabla"><thead><tr><th>Muyu</th><th>Tipo</th><th>Extensiones</th><th>La de siempre (Intro)</th></tr></thead><tbody id="a-tb">'+TIPOS.map(function(x,i){return '<tr data-i="'+i+'" class="'+(i===selT?'sel':'')+'"><td><label class="interruptor"><input type="checkbox" data-t="'+i+'"'+(tomar[i]?' checked':'')+' aria-label="Muyu abre '+x[0]+'"></label></td><td>'+x[0]+' <span class="suave mono">'+x[1]+'</span></td><td class="mono">'+x[2]+'</td><td><span class="appc"><span class="mini" style="background:'+x[5]+'"><i class="ti '+x[4]+'"></i></span>'+x[3]+'</span></td></tr>'}).join('')+'</tbody></table></div><div class="dos"><div class="caja"><div class="cb"><b>Orden en «Abrir con…» · '+t[0]+'</b><span class="suave">el primero es el de Intro</span></div><div class="cc"><ul class="orden" id="orden">'+t[6].map(function(a,i){return '<li><span class="n">'+(i+1)+'</span>'+a+(i===0?' <span class="suave">· la de siempre</span>':'')+'<span class="esp"></span><button data-u="'+i+'" aria-label="Subir"><i class="ti ti-arrow-up"></i></button><button data-d="'+i+'" aria-label="Bajar"><i class="ti ti-arrow-down"></i></button></li>'}).join('')+'</ul><span class="suave">Sale de tu mimeapps.list (predeterminadas y añadidas primero, sin las quitadas).</span></div></div><div class="caja"><div class="cb"><b>Lo que Muyu nunca toma</b></div><div class="cc"><span>Carpetas (inode/directory): siguen con Dolphin.</span><span>Enlaces web (x-scheme-handler/*): siguen con el navegador.</span><span>Ejecutables, scripts, AppImage y .desktop: siguen como estaban.</span><span class="suave">Una carpeta llega a la rueda por «Abrir en Muyu…» de Dolphin o Krusader.</span></div></div></div>';
+    $$('#a-tb tr').forEach(function(tr){tr.onclick=function(e){if(e.target.tagName==='INPUT')return;selT=+tr.dataset.i;paginaAj()}});
+    $$('#a-tb input').forEach(function(x){x.onchange=function(){tomar[+x.dataset.t]=x.checked;paginaAj()}});
+    $$('#orden button').forEach(function(b){b.onclick=function(){var l=TIPOS[selT][6],i=+(b.dataset.u||b.dataset.d),j=b.dataset.u?i-1:i+1;if(j<0||j>=l.length)return;var x=l[i];l[i]=l[j];l[j]=x;TIPOS[selT][3]=l[0];paginaAj()}});
+    $('#a-b').oninput=function(){var q=this.value.toLowerCase();$$('#a-tb tr').forEach(function(tr){var x=TIPOS[+tr.dataset.i];tr.hidden=q&&(x[0]+x[2]).toLowerCase().indexOf(q)<0})};
+  } else if(secAj==='escritorio'){
+    p.innerHTML='<div class="caja"><div class="cb"><b>Cómo se llama la rueda</b></div><div class="cc"><div class="fila"><span>Atajo global</span><span class="mono">Meta+Ctrl+R</span></div><span class="suave">KDE lo toma al volver a entrar en la sesión; también a mitad de un arrastre.</span><div class="fila"><label class="interruptor"><input type="checkbox" checked> Residente: la franja en el borde de cada pantalla</label><span class="suave">inicio con la sesión</span></div><div class="fila"><label class="interruptor"><input type="checkbox" checked> «Abrir en Muyu…» en Dolphin y Krusader</label><span class="suave">archivos y carpetas</span></div><div class="fila"><label class="interruptor"><input type="checkbox" checked> La macro «Muyu» de LibreOffice</label><span class="suave">manda el documento abierto</span></div><div class="fila"><label class="interruptor"><input type="checkbox" checked> El acceso «Muyu» del menú de aplicaciones</label></div></div></div><div class="caja"><div class="cb"><b>Varias pantallas</b></div><div class="cc"><span>La rueda aparece en la pantalla del puntero (la elige KWin); una franja por pantalla, en su borde libre. Layer-shell en Wayland.</span></div></div>';
+  } else {
+    p.innerHTML='<div class="caja"><div class="cb"><b>Antes de tomar los tipos</b></div><div class="cc"><span>Se respalda tu <span class="mono">mimeapps.list</span> en la carpeta de respaldos de Muyu, con fecha, y se guarda la aplicación de cada tipo en <span class="mono">predeterminadas.json</span>: es «la de siempre» que abre Intro.</span><div class="fila"><span class="mono">mimeapps.list.2026-11-11T09-14</span><span class="suave">el último respaldo</span></div></div></div><div class="caja"><div class="cb"><b>La vuelta atrás</b></div><div class="cc"><span><span class="mono">muyu --quitar</span> (o el botón de abajo) quita todo lo que lleva la marca de Muyu y devuelve cada tipo a su aplicación de antes. También limpia lo que dejó la «Rueda de Raphi».</span></div></div>';
+  }
+}
+function simAj(sim){
+  var n=tomar.filter(Boolean).length,l=['['+(sim?'simulado':'hecho')+'] acceso: ~/.local/share/applications/muyu.desktop','['+(sim?'simulado':'hecho')+'] atajo: kglobalaccel/muyu.desktop (Meta+Ctrl+R)','['+(sim?'simulado':'hecho')+'] Dolphin y Krusader: kio/servicemenus/muyu.desktop','['+(sim?'simulado':'hecho')+'] inicio con la sesión: autostart/muyu.desktop (--residente)','['+(sim?'simulado':'hecho')+'] LibreOffice: Scripts/python/muyu.py','['+(sim?'simulado':'hecho')+'] respaldo de mimeapps.list','['+(sim?'simulado':'hecho')+'] predeterminada de '+n+' tipos; la de siempre, en predeterminadas.json'];
+  $('#pag').insertAdjacentHTML('afterbegin','<pre class="informe" style="max-height:none">'+l.join('\n')+(sim?'\nnada se escribió (-n)':'')+'</pre>');
+  if(!sim)aviso('Muyu es la predeterminada de '+n+' tipos');
+}
+
+function sync(){
+  $$('#g-pantalla button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.p===actual)});
+  var d=D[actual];if(d){$('#dolphin-ruta').textContent=d.dolphin[0];$('#dolphin-ar').innerHTML=d.dolphin[1].map(function(f){return '<span><i class="ti '+f[0]+'" style="color:'+f[2]+'"></i>'+f[1]+'</span>'}).join('')}
+}
+function mostrar(p){
+  $('#velo').style.opacity='';
+  P.classList.toggle('con-ventana',p==='opciones'||p==='ajustes');
+  $$('#g-pantalla button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.p===p)});
+  if(p==='opciones'){if(!ultimo)ultimo={s:D.pdf.exterior[3],a:'pdf'};actual=ultimo.a;sync();$$('#g-pantalla button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.p==='opciones')});opciones()}
+  else if(p==='ajustes'){ajustes()}
+  else{D[p].centro=C0[p];actual=p;grupo=null;pagina=0;foco=-1;res=null;prev=[];sync();dibujar(true)}
+  if(location.hash.slice(1)!==p&&history.replaceState)history.replaceState(null,'','#'+p);
+}
+
+document.addEventListener('keydown',function(e){
+  var enCampo=/INPUT|TEXTAREA|SELECT/.test(e.target.tagName), enRueda=!!$('#rueda');
+  if(e.key==='Escape'){if(!enRueda&&!$('.cerrada')){$('#o-x')||$('#a-x')?($('#o-x')||$('#a-x')).click():0}else if(enRueda)cerrar();return}
+  if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&$('#o-a')){e.preventDefault();$('#o-a').click();return}
+  if(!enRueda||enCampo)return;
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();var n=lista.length;if(!n)return;foco=foco<0?(e.key==='ArrowRight'?0:n-1):(foco+(e.key==='ArrowRight'?1:-1)+n)%n;marcarFoco();tarjeta(lista[foco]);return}
+  if(e.key==='Enter'){e.preventDefault();intro();return}
+  if(e.key===' '||e.key==='ContextMenu'){e.preventDefault();if(foco>=0){var s=lista[foco];if(s.pide||s.res)abrirOpciones(s)}return}
+  if(e.key==='Backspace'){e.preventDefault();if(grupo||pagina){grupo=null;pagina=0;foco=-1;dibujar(true)}else if(res||prev.length)volverArchivo();return}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();deshacer();return}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='v'){e.preventDefault();mostrar('vacia');aviso('Pegado: un enlace. La rueda de descargas lo toma (en la app).');return}
+  if(/^[1-9]$/.test(e.key)){var k=+e.key-1;if(k<D[actual].interior.length){foco=k;marcarFoco();activar(k)}}
+});
+$$('#g-pantalla button').forEach(function(b){b.onclick=function(){mostrar(b.dataset.p)}});
+$$('#g-tema button').forEach(function(b){b.onclick=function(){raiz.setAttribute('data-theme',b.dataset.t);$$('#g-tema button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))})}});
+function ancho(c){P.classList.toggle('celular',c);$$('#g-ancho button').forEach(function(x){x.setAttribute('aria-pressed',String((x.dataset.a==='celular')===c))})}
+$$('#g-ancho button').forEach(function(b){b.onclick=function(){ancho(b.dataset.a==='celular')}});
+if(window.innerWidth<760)ancho(true);
+var anchoPrevio=window.innerWidth;
+window.addEventListener('resize',function(){var w=window.innerWidth;if(w<760&&anchoPrevio>=760)ancho(true);else if(w>=760&&anchoPrevio<760)ancho(false);anchoPrevio=w});
+var hoy=new Date();$('#reloj').textContent=String(hoy.getHours()).padStart(2,'0')+':'+String(hoy.getMinutes()).padStart(2,'0');
+var h0=(location.hash||'').slice(1);
+mostrar(D[h0]||h0==='opciones'||h0==='ajustes'?h0:'pdf');
+window.addEventListener('hashchange',function(){var h=location.hash.slice(1);if(D[h]||h==='opciones'||h==='ajustes')mostrar(h)});
+})();
 </script>
 </body>
 </html>
