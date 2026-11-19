@@ -3,6 +3,10 @@ las carpetas XDG, con `MimeType=`), en el orden de tus preferencias (`mimeapps.l
 añadidas primero, sin las quitadas) y, la primera, la que era tu predeterminada antes de que Muyu lo fuera (la guarda
 `muyu.instalar` al hacerlo predeterminado): con ella abre Intro.
 
+La residente vive días: las aplicaciones y las preferencias se recuerdan mientras no cambie su huella (fecha y tamaño
+de cada `.desktop` y de cada `mimeapps.list`; unos 3 ms), así lo instalado o quitado después sale en la rueda siguiente
+sin reiniciarla (`docs/decisiones.md` M4).
+
 Sin Qt: el tipo de un archivo lo da `QMimeDatabase` si el PySide6 del sistema está (con sus tipos padres: un .py
 también es texto plano) o `xdg-mime`. Lanzar es expandir la línea `Exec` como dice la especificación de escritorio
 (%f %F %u %U %i %c %k); `Terminal=true`, en Konsole.
@@ -15,7 +19,7 @@ import os
 import shlex
 import shutil
 import subprocess
-from functools import lru_cache
+from functools import wraps
 from pathlib import Path
 
 from muyu import rutas
@@ -28,6 +32,39 @@ TOPE = 12
 def carpetas_datos() -> list[Path]:
     base = [rutas.datos()] + [Path(d) for d in (os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share").split(":") if d]
     return list(dict.fromkeys(base))
+
+
+def _huella(archivos) -> tuple:
+    """Lo que cambia si se instala, se quita o se edita uno de estos archivos: (ruta, fecha, tamaño) de cada uno."""
+    salida = []
+    for ruta in archivos:
+        try:
+            st = ruta.stat()
+        except OSError:
+            continue
+        salida.append((str(ruta), st.st_mtime_ns, st.st_size))
+    return tuple(salida)
+
+
+def _mientras_no_cambie(huella):
+    """Recuerda el resultado de una función sin argumentos hasta que `huella()` cambie (`cache_clear` lo olvida)."""
+    def decorar(funcion):
+        memoria: dict = {}
+
+        @wraps(funcion)
+        def envuelta():
+            actual = huella()
+            if memoria.get("huella") != actual or "valor" not in memoria:
+                memoria.update(huella=actual, valor=funcion())
+            return memoria["valor"]
+        envuelta.cache_clear = memoria.clear
+        return envuelta
+    return decorar
+
+
+def _desktops() -> tuple:
+    carpetas = [base / "applications" for base in carpetas_datos()]
+    return (tuple(map(str, carpetas)),) + _huella(r for c in carpetas if c.is_dir() for r in sorted(c.rglob("*.desktop")))
 
 
 def _leer_desktop(ruta: Path) -> dict | None:
@@ -59,7 +96,7 @@ def _leer_desktop(ruta: Path) -> dict | None:
             "oculta": e.get("NoDisplay", "").lower() == "true"}
 
 
-@lru_cache(maxsize=1)
+@_mientras_no_cambie(_desktops)
 def aplicaciones() -> dict[str, dict]:
     """{id de escritorio: datos} de todas las aplicaciones (las de la carpeta del usuario mandan sobre las del sistema)."""
     salida: dict[str, dict] = {}
@@ -86,7 +123,7 @@ def _listas_mimeapps() -> list[Path]:
     return rutas_
 
 
-@lru_cache(maxsize=1)
+@_mientras_no_cambie(lambda: (tuple(map(str, _listas_mimeapps())),) + _huella(_listas_mimeapps()))
 def preferencias() -> tuple[dict, dict, dict]:
     """(predeterminadas, añadidas, quitadas): {tipo: [ids]} de los mimeapps.list, el primero manda."""
     pred: dict[str, list[str]] = {}

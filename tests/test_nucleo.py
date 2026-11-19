@@ -113,6 +113,22 @@ def test_abrir_con_en_orden_de_preferencia(apps, tmp_path):
     assert abrir.opciones(["https://a.org"]) == []
 
 
+def test_abrir_con_ve_lo_instalado_despues(apps, tmp_path):
+    """La residente vive días: una aplicación instalada (o una preferencia cambiada) después de que arrancó sale en la
+    rueda siguiente sin reiniciarla. Lo vio el autor el 2026-11-19: Ñawinchay, instalado de madrugada, no salía en la
+    rueda de un PDF porque la residente seguía con la lista de la víspera."""
+    pdf = tmp_path / "a.pdf"
+    pdf.write_bytes(b"%PDF-1.4\n")
+    assert "Lector (es)" not in [o["etiqueta"] for o in abrir.opciones([str(pdf)])]
+    _app(apps / "xdg_data_home", "lector", "Lector", "application/pdf;text/markdown;", "lector %F")
+    assert "Lector (es)" in [o["etiqueta"] for o in abrir.opciones([str(pdf)])]       # sin cache_clear
+    (apps / "xdg_config_home" / "mimeapps.list").write_text(
+        "[Default Applications]\napplication/pdf=lector.desktop;\n", encoding="utf-8")
+    assert abrir.opciones([str(pdf)])[0]["etiqueta"] == "Lector (es)"              # la preferencia nueva manda
+    (apps / "xdg_data_home" / "applications" / "lector.desktop").unlink()
+    assert "Lector (es)" not in [o["etiqueta"] for o in abrir.opciones([str(pdf)])]  # y la desinstalada se va
+
+
 def test_abrir_con_quitadas_y_padres(apps, tmp_path):
     py = tmp_path / "x.txt"
     py.write_text("hola")

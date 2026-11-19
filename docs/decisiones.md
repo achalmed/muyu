@@ -62,3 +62,20 @@ Decidido al implementarlo:
    sus acciones queda en el centro. La nota de la vista previa sin calcular deja el `InlineMessage` (no pide decisión)
    y pasa a la línea de estado de la vista.
 
+### 2026-11-19 · M4: «Abrir con…» ve lo instalado después de que arrancó la residente
+
+Lo vio el autor: sobre un PDF en Dolphin la rueda no ofrecía Ñawinchay, el lector principal del ecosistema, aunque su
+`nawinchay.desktop` declara `application/pdf` y `./run.sh --opciones` lo ponía tercero. La causa: la residente
+(`--residente`, inicio con la sesión) arrancó el 2026-11-18 a las 15:58 y Ñawinchay se instaló el 2026-11-19 a las
+03:07; cada doble clic de Dolphin le pasa el archivo por el socket a ella, y `aplicaciones()` y `preferencias()` de
+`muyu/proveedores/abrir.py` eran `lru_cache`: leídas una vez, para siempre. No era el tope del anillo (12; el PDF
+tiene 11) ni un filtro.
+
+Decidido: se recuerdan **mientras no cambie su huella** (ruta, fecha en ns y tamaño de cada `.desktop` de las carpetas
+XDG y de cada `mimeapps.list`, más la lista de carpetas), que se mira en cada rueda: unos 3 ms con 301 aplicaciones.
+Así una aplicación instalada, quitada o editada, o una preferencia cambiada en Dolphin, sale en la rueda siguiente sin
+reiniciar la residente. Se descartó vigilar las carpetas (`QFileSystemWatcher`): el paquete `muyu` es sin Qt y la
+huella también cubre la ventana de una sola vez. `tests/test_nucleo.py::test_abrir_con_ve_lo_instalado_despues` lo
+vigila. Qué abre Intro sigue siendo la aplicación de siempre del autor (hoy KOReader, la de `predeterminadas.json`; la
+predeterminada de Dolphin es Muyu): hacer de Ñawinchay la de Intro en un PDF es decisión suya, no de Muyu.
+

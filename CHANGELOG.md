@@ -9,6 +9,12 @@ La versión vigente se declara en `muyu/__init__.py`.
 
 ## [Unreleased]
 
+### Fixed
+
+- 2026-11-19: «Abrir con…» ve las aplicaciones instaladas y las preferencias cambiadas después de que arrancó la
+  residente (decisión M4): la lista se recuerda mientras no cambie la huella de los `.desktop` y de los
+  `mimeapps.list`, en lugar de para siempre. Ñawinchay no salía en la rueda de un PDF.
+
 ### Changed
 
 - 2026-11-18: la forma propia del rediseño visual (decisión M3): la rueda sobre el escritorio atenuado; Intro, al
