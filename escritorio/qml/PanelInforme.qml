@@ -5,13 +5,14 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
+import GuiComun
 
 Rectangle {
     id: panel
     signal cerrar()
-    radius: Kirigami.Units.cornerRadius * 2
-    color: Kirigami.Theme.backgroundColor
-    border.color: Qt.alpha(Kirigami.Theme.textColor, 0.15)
+    // la superficie flotante de la familia (BarraFlotante de gui-comun: radio, borde y sombra del tema) debajo de todo
+    color: "transparent"
+    BarraFlotante { anchors.fill: parent; z: -1 }
     Kirigami.Theme.colorSet: Kirigami.Theme.Window
     Kirigami.Theme.inherit: false
 
@@ -34,10 +35,10 @@ Rectangle {
         spacing: Kirigami.Units.smallSpacing
         RowLayout {
             Layout.fillWidth: true
-            BotonCerrar { visible: rueda.cerrarIzquierda; onClicked: panel.cerrar() }
+            BotonCierre { visible: rueda.cerrarIzquierda; text: "Cerrar (Esc)"; onClicked: panel.cerrar() }
             Kirigami.Icon { source: "documentinfo"; Layout.preferredWidth: Kirigami.Units.iconSizes.medium; Layout.preferredHeight: Layout.preferredWidth }
             Kirigami.Heading { Layout.fillWidth: true; level: 3; text: rueda.mensaje; elide: Text.ElideRight }
-            BotonCerrar { visible: !rueda.cerrarIzquierda; onClicked: panel.cerrar() }
+            BotonCierre { visible: !rueda.cerrarIzquierda; text: "Cerrar (Esc)"; onClicked: panel.cerrar() }
         }
         Kirigami.SearchField {
             id: buscar

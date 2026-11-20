@@ -34,6 +34,13 @@ Item {
     readonly property real medio: (inicio + barrido / 2) * Math.PI / 180
     readonly property real radioMedio: (radioIn + radioOut) / 2
     readonly property real cuerda: 2 * radioMedio * Math.sin(Math.min(barrido, 179) * Math.PI / 360)
+    // la palabra más larga de la etiqueta, medida en la letra de la rueda (en negrita: la del resaltado)
+    TextMetrics {
+        id: palabraLarga
+        font.pointSize: Kirigami.Theme.smallFont.pointSize
+        font.weight: Font.DemiBold
+        text: s.etiqueta.split(/\s+/).reduce((a, b) => b.length > a.length ? b : a, "")
+    }
 
     Shape {
         anchors.fill: parent
@@ -47,11 +54,15 @@ Item {
             PathAngleArc { centerX: s.cx; centerY: s.cy; radiusX: s.radioIn; radiusY: s.radioIn; startAngle: s.inicio + s.barrido; sweepAngle: -s.barrido; moveToStart: false }
         }
         // el velo del anillo («Más» y «Volver», un poco más) o el acento si el puntero está encima
+        // el foco del teclado, como en las opciones de la familia: teñido del acento y con su borde (antes, un trazo de
+        // 2 px del color de foco, más débil que el paso del ratón)
         ShapePath {
             fillColor: s.resaltado ? Kirigami.Theme.highlightColor
-                     : s.especial ? Qt.alpha(Kirigami.Theme.textColor, 0.07) : Qt.alpha(s.tinte, s.velo)
-            strokeColor: s.enFoco ? Kirigami.Theme.focusColor : "transparent"
-            strokeWidth: s.enFoco ? 2 : 0
+                     : s.enFoco ? Kirigami.ColorUtils.tintWithAlpha(Kirigami.Theme.backgroundColor, Kirigami.Theme.highlightColor, 0.26)
+                     : s.especial ? Qt.alpha(Kirigami.Theme.textColor, 0.035) : Qt.alpha(s.tinte, s.velo)
+            // un anillo de un solo sector (360°) no lleva borde: el trazo cerraría con una raya radial
+            strokeColor: s.enFoco && !s.resaltado && s.barrido < 360 ? Kirigami.Theme.highlightColor : "transparent"
+            strokeWidth: s.enFoco && !s.resaltado && s.barrido < 360 ? 2 : 0
             Behavior on fillColor { ColorAnimation { duration: Kirigami.Units.shortDuration } }
             PathAngleArc { centerX: s.cx; centerY: s.cy; radiusX: s.radioOut; radiusY: s.radioOut; startAngle: s.inicio; sweepAngle: s.barrido }
             PathAngleArc { centerX: s.cx; centerY: s.cy; radiusX: s.radioIn; radiusY: s.radioIn; startAngle: s.inicio + s.barrido; sweepAngle: -s.barrido; moveToStart: false }
@@ -94,12 +105,14 @@ Item {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             text: s.etiqueta
-            font.pointSize: Kirigami.Theme.smallFont.pointSize
-            font.weight: s.resaltado ? Font.DemiBold : Font.Normal
+            font.weight: s.resaltado || s.enFoco ? Font.DemiBold : Font.Normal
             color: s.resaltado ? Kirigami.Theme.highlightedTextColor : s.apagado ? Kirigami.Theme.disabledTextColor : Kirigami.Theme.textColor
-            wrapMode: Text.Wrap                  // una palabra más larga que el sector se parte antes que salirse
+            // entre palabras, nunca a mitad de una («Redimensiona / r»): si la palabra más larga no cabe en el sector, la
+            // letra se achica lo justo (hasta un 80 %) para que quepa entera; el resto se reparte en dos líneas
+            wrapMode: Text.WordWrap
             maximumLineCount: 2
             elide: Text.ElideRight
+            font.pointSize: Kirigami.Theme.smallFont.pointSize * Math.max(0.8, Math.min(1, width / Math.max(1, palabraLarga.advanceWidth)))
         }
     }
 }

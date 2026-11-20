@@ -9,6 +9,15 @@ La versión vigente se declara en `muyu/__init__.py`.
 
 ## [Unreleased]
 
+### Changed
+
+- 2026-11-19: el acabado de la familia (gui-comun 4.2): juntas finas entre sectores y anillos, sin costura en un anillo
+  de un solo sector; ninguna palabra partida a mitad (la letra se achica lo justo si una palabra no cabe); el color de
+  cada clase es un rol de la paleta elegido por su nombre, el mismo en claro y en oscuro; la tarjeta, el panel de
+  opciones y el informe flotan con sombra (`BarraFlotante`); la X es neutra (`BotonCierre`; se retira `BotonCerrar`, el
+  punto rojo); «Aplicar» con el relleno del acento (`BotonPrincipal`); el foco del teclado, teñido y con borde; en
+  oscuro el anillo interior se distingue por luminancia (el acento rojo al 10 % daba un marrón).
+
 ### Fixed
 
 - 2026-11-19: «Abrir con…» ve las aplicaciones instaladas y las preferencias cambiadas después de que arrancó la

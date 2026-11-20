@@ -25,11 +25,14 @@ FocusScope {
 
     readonly property real u: Kirigami.Units.gridUnit
     readonly property real r0: u * 4.4                 // el centro
-    readonly property real r1a: r0 + 5                 // anillo interior
+    // la junta entre anillos y entre sectores: un filete fino del tema (antes, 5 px por donde se veía el disco translúcido
+    // de la sombra: rayas gruesas color pizarra que hacían de la rueda un diagrama de tarta)
+    readonly property real junta: 1.5
+    readonly property real r1a: r0 + junta             // anillo interior
     readonly property real r1b: u * 8.4
-    readonly property real r2a: r1b + 5                // anillo exterior
+    readonly property real r2a: r1b + junta            // anillo exterior
     readonly property real r2b: u * 13
-    readonly property real r3a: r2b + 5                // anillo de afuera: «Abrir con…», solo iconos
+    readonly property real r3a: r2b + junta            // anillo de afuera: «Abrir con…», solo iconos
     readonly property real r3b: r2b + u * 2.7
     readonly property real borde: rueda.apps.length ? r3b : r2b
     readonly property real margen: u * 1.5
@@ -62,10 +65,23 @@ FocusScope {
                 vistas.push(s.categoria)
         return vistas.length > 1 ? vistas : []
     }
+    // el color de una clase, el mismo en claro y en oscuro y en cada rueda: un rol con significado de la paleta de gui-comun
+    // elegido por el nombre de la clase (antes, el orden en que aparecía y el tono girado desde el acento: «Medios» era
+    // violeta en claro y amarillo en oscuro). Nunca el rojo, que en Lliphi Oscuro es el acento (el resaltado y el foco).
+    readonly property var rolesClase: ["azul", "verde", "morado", "dorado", "cian"]
     function colorClase(categoria) {
-        const i = clases.indexOf(categoria)
-        return i < 0 ? "transparent" : paleta.indice(i % (paleta.tonos - 1) + 1)     // nunca el tono 0: es el acento (el resaltado)
+        if (clases.indexOf(categoria) < 0)
+            return "transparent"
+        let h = 0
+        for (let k = 0; k < categoria.length; ++k)
+            h = (h * 31 + categoria.charCodeAt(k)) % 9973
+        return paleta.rol(rolesClase[h % rolesClase.length])
     }
+    // el ángulo (en grados) que ocupa la junta en un radio: la misma junta fina en el borde de cada anillo
+    function huelgo(radio) { return raiz.junta / Math.max(1, radio) * 180 / Math.PI }
+    readonly property bool oscuroTema: Kirigami.ColorUtils.brightnessForColor(Kirigami.Theme.backgroundColor) === Kirigami.ColorUtils.Dark
+    // el color de los filetes: el fondo apenas mezclado con el texto
+    readonly property color filete: Kirigami.ColorUtils.linearInterpolation(Kirigami.Theme.backgroundColor, Kirigami.Theme.textColor, oscuroTema ? 0.2 : 0.14)
     PaletaCategorica { id: paleta }
     // el conjunto de colores oscuro del tema (Complementary): el velo sobre el escritorio y la sombra de la rueda
     Item { id: oscuro; visible: false; Kirigami.Theme.colorSet: Kirigami.Theme.Complementary; Kirigami.Theme.inherit: false }
@@ -268,7 +284,7 @@ FocusScope {
             id: disco
             anchors.fill: parent
             radius: width / 2
-            color: Qt.alpha(Kirigami.Theme.backgroundColor, 0.55)
+            color: raiz.filete
             visible: false
         }
         MultiEffect {
@@ -292,13 +308,13 @@ FocusScope {
                 cx: rueda_.c; cy: rueda_.c
                 radioIn: raiz.r1a; radioOut: raiz.r1b
                 readonly property real paso: 360 / Math.max(1, rueda.interior.length)
-                inicio: -90 - paso / 2 + index * paso + 0.8
-                barrido: paso - 1.6
+                inicio: rueda.interior.length === 1 ? -90 : -90 - paso / 2 + index * paso + raiz.huelgo(raiz.r1a) / 2
+                barrido: rueda.interior.length === 1 ? 360 : paso - raiz.huelgo(raiz.r1a)
                 icono: modelData.icono
                 etiqueta: modelData.etiqueta
                 especial: modelData.mas
                 apagado: modelData.faltan.length > 0
-                tinte: Kirigami.Theme.highlightColor; velo: 0.10
+                tinte: raiz.oscuroTema ? Kirigami.Theme.textColor : Kirigami.Theme.highlightColor; velo: raiz.oscuroTema ? 0.06 : 0.10   // en oscuro, por luminancia: el acento rojo al 10 % daba un marrón
                 resaltado: raiz.hover !== null && raiz.hover.anillo === "interior" && raiz.hover.indice === index
                 enFoco: raiz.foco === rueda.apps.length + index
             }
@@ -313,8 +329,8 @@ FocusScope {
                 cx: rueda_.c; cy: rueda_.c
                 radioIn: raiz.r2a; radioOut: raiz.r2b
                 readonly property real paso: 360 / Math.max(1, rueda.exterior.length)
-                inicio: -90 - paso / 2 + index * paso + 0.6
-                barrido: paso - 1.2
+                inicio: rueda.exterior.length === 1 ? -90 : -90 - paso / 2 + index * paso + raiz.huelgo(raiz.r2a) / 2
+                barrido: rueda.exterior.length === 1 ? 360 : paso - raiz.huelgo(raiz.r2a)
                 icono: modelData.icono
                 etiqueta: modelData.etiqueta
                 especial: modelData.mas
@@ -335,8 +351,8 @@ FocusScope {
                 cx: rueda_.c; cy: rueda_.c
                 radioIn: raiz.r3a; radioOut: raiz.r3b
                 readonly property real paso: 360 / Math.max(1, rueda.apps.length)
-                inicio: -90 - paso / 2 + index * paso + 0.5
-                barrido: paso - 1
+                inicio: rueda.apps.length === 1 ? -90 : -90 - paso / 2 + index * paso + raiz.huelgo(raiz.r3a) / 2
+                barrido: rueda.apps.length === 1 ? 360 : paso - raiz.huelgo(raiz.r3a)
                 icono: modelData.icono
                 etiqueta: ""
                 soloIcono: true
@@ -358,8 +374,8 @@ FocusScope {
                 cx: rueda_.c; cy: rueda_.c
                 radioIn: raiz.r3a; radioOut: raiz.r3b
                 readonly property real paso: 360 / Math.max(1, rueda.apps.length)
-                inicio: -90 - paso / 2 + index * paso + 0.5
-                barrido: paso - 1
+                inicio: rueda.apps.length === 1 ? -90 : -90 - paso / 2 + index * paso + raiz.huelgo(raiz.r3a) / 2
+                barrido: rueda.apps.length === 1 ? 360 : paso - raiz.huelgo(raiz.r3a)
                 icono: modelData.icono
                 etiqueta: ""
                 soloIcono: true
@@ -380,13 +396,13 @@ FocusScope {
                 cx: rueda_.c; cy: rueda_.c
                 radioIn: raiz.r1a; radioOut: raiz.r1b
                 readonly property real paso: 360 / Math.max(1, rueda.interior.length)
-                inicio: -90 - paso / 2 + index * paso + 0.8
-                barrido: paso - 1.6
+                inicio: rueda.interior.length === 1 ? -90 : -90 - paso / 2 + index * paso + raiz.huelgo(raiz.r1a) / 2
+                barrido: rueda.interior.length === 1 ? 360 : paso - raiz.huelgo(raiz.r1a)
                 icono: modelData.icono
                 etiqueta: modelData.etiqueta
                 especial: modelData.mas
                 apagado: modelData.faltan.length > 0
-                tinte: Kirigami.Theme.highlightColor; velo: 0.10
+                tinte: raiz.oscuroTema ? Kirigami.Theme.textColor : Kirigami.Theme.highlightColor; velo: raiz.oscuroTema ? 0.06 : 0.10   // en oscuro, por luminancia: el acento rojo al 10 % daba un marrón
                 resaltado: raiz.hover !== null && raiz.hover.anillo === "interior" && raiz.hover.indice === index
                 enFoco: raiz.foco === rueda.apps.length + index
             }
@@ -401,8 +417,8 @@ FocusScope {
                 cx: rueda_.c; cy: rueda_.c
                 radioIn: raiz.r2a; radioOut: raiz.r2b
                 readonly property real paso: 360 / Math.max(1, rueda.exterior.length)
-                inicio: -90 - paso / 2 + index * paso + 0.6
-                barrido: paso - 1.2
+                inicio: rueda.exterior.length === 1 ? -90 : -90 - paso / 2 + index * paso + raiz.huelgo(raiz.r2a) / 2
+                barrido: rueda.exterior.length === 1 ? 360 : paso - raiz.huelgo(raiz.r2a)
                 icono: modelData.icono
                 etiqueta: modelData.etiqueta
                 especial: modelData.mas
@@ -577,16 +593,15 @@ FocusScope {
     }
 
     // --- la tarjeta de abajo: qué hace lo que está bajo el puntero, el mensaje, las acciones del resultado
-    Rectangle {
+    Item {
         id: tarjeta
         width: Math.min(raiz.borde * 2, raiz.width - raiz.margen * 2)
         x: Math.max(raiz.margen, Math.min(raiz.width - width - raiz.margen, raiz.centro.x - width / 2))
         y: raiz.centro.y + raiz.borde + raiz.u * 0.6
         height: columna.implicitHeight + raiz.u
-        radius: Kirigami.Units.cornerRadius * 2
-        color: Kirigami.Theme.backgroundColor
-        border.color: Qt.alpha(Kirigami.Theme.textColor, 0.15)
         opacity: rueda_.opacity
+        // la superficie flotante de la familia (radio, borde y sombra del tema), como la rueda tiene la suya
+        BarraFlotante { anchors.fill: parent }
         visible: raiz.panel === null                     // con el panel abierto, el panel dice lo mismo (y no se tapan)
         ColumnLayout {
             id: columna
@@ -615,10 +630,14 @@ FocusScope {
                         : rueda.cadena
                 }
                 // la clase (Seguridad, PDF, Studios…): el punto lleva el color del filo de su sector
-                QQC2.Label {
+                Rectangle {
                     visible: raiz.claseVista.a > 0
-                    text: "●"
+                    implicitWidth: Kirigami.Units.smallSpacing * 2.5
+                    implicitHeight: implicitWidth
+                    radius: width / 2
                     color: raiz.claseVista
+                    border.width: 1
+                    border.color: Kirigami.ColorUtils.linearInterpolation(raiz.claseVista, Kirigami.Theme.textColor, 0.3)
                     Accessible.ignored: true
                 }
                 QQC2.Label {

@@ -63,9 +63,9 @@ Rectangle {
             espera.restart()
     }
 
-    radius: Kirigami.Units.cornerRadius * 2
-    color: Kirigami.Theme.backgroundColor
-    border.color: Qt.alpha(Kirigami.Theme.textColor, 0.15)
+    // la superficie flotante de la familia (BarraFlotante de gui-comun: radio, borde y sombra del tema) debajo de todo
+    color: "transparent"
+    BarraFlotante { anchors.fill: parent; z: -1 }
     Kirigami.Theme.colorSet: Kirigami.Theme.Window
     Kirigami.Theme.inherit: false
 
@@ -101,7 +101,7 @@ Rectangle {
         RowLayout {
             Layout.fillWidth: true
             spacing: Kirigami.Units.smallSpacing
-            BotonCerrar { visible: rueda.cerrarIzquierda; onClicked: panel.cerrar() }
+            BotonCierre { visible: rueda.cerrarIzquierda; text: "Cerrar (Esc)"; onClicked: panel.cerrar() }
             Kirigami.Icon { source: panel.sector ? panel.sector.icono : ""; Layout.preferredWidth: Kirigami.Units.iconSizes.medium; Layout.preferredHeight: Layout.preferredWidth }
             ColumnLayout {
                 Layout.fillWidth: true
@@ -114,13 +114,13 @@ Rectangle {
                 }
             }
             QQC2.ToolButton {
-                icon.name: panel.ampliado ? "view-restore" : "view-fullscreen"
+                icon.name: panel.ampliado ? "view-restore-symbolic" : "view-fullscreen-symbolic"   // los simbólicos: el «view-restore» de Colloid es un globo oscuro
                 text: panel.ampliado ? "Reducir" : "Ampliar"
                 display: QQC2.AbstractButton.IconOnly
                 onClicked: panel.ampliado = !panel.ampliado
                 QQC2.ToolTip.text: text + " (F11)"; QQC2.ToolTip.visible: hovered
             }
-            BotonCerrar { visible: !rueda.cerrarIzquierda; onClicked: panel.cerrar() }
+            BotonCierre { visible: !rueda.cerrarIzquierda; text: "Cerrar (Esc)"; onClicked: panel.cerrar() }
         }
         QQC2.Label {
             Layout.fillWidth: true
@@ -183,12 +183,12 @@ Rectangle {
                 color: Kirigami.Theme.disabledTextColor
                 wrapMode: Text.WordWrap
             }
-            QQC2.Button { text: "Cancelar"; icon.name: "dialog-cancel"; onClicked: panel.cerrar() }
-            QQC2.Button {
+            QQC2.Button { text: "Cancelar"; flat: true; onClicked: panel.cerrar() }
+            // la acción principal, con el relleno del acento (con Kvantum el «highlighted» de un Button no pinta nada)
+            BotonPrincipal {
                 id: aplicarBoton
                 text: "Aplicar"
                 icon.name: "dialog-ok-apply"
-                highlighted: true
                 onClicked: panel.aplicar()
                 Keys.onReturnPressed: panel.aplicar()
                 Keys.onEnterPressed: panel.aplicar()
