@@ -61,6 +61,8 @@ el JPG a recortar). Nada toca el original: cada salida va a su lado.
 
 ![La rueda vacía, con las herramientas generales](docs/capturas/rueda-vacia.png)
 
+Todas las capturas del proyecto, en [docs/capturas.md](docs/capturas.md).
+
 ## Lo que la hace distinta
 
 - **Una rueda para todo**: tres anillos (abrir con, convertir, herramientas), con páginas, para cualquier tipo:
